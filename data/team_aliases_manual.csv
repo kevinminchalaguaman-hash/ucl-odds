@@ -1,0 +1,16 @@
+# Manual club-name merges the rule-based step could not catch.
+# Each row says: this spelling (in this country) is the same club as merge_into (in merge_into_cc).
+# Decisions based on the candidate list plus a check that no merged spellings share a season.
+cc,raw,merge_into_cc,merge_into
+AUT,RB Salzburg,AUT,FC Red Bull Salzburg
+AZE,Qarabağ FK,AZE,Qarabağ Ağdam FK
+CRO,Dinamo Zagreb,CRO,GNK Dinamo Zagreb
+GRE,Olympiakos Piraeus,GRE,PAE Olympiakos SFP
+ITA,Atalanta,ITA,Atalanta BC
+ITA,Lazio Roma,ITA,SS Lazio
+ITA,Inter,ITA,FC Internazionale Milano
+NED,Feyenoord,NED,Feyenoord Rotterdam
+NED,PSV Eindhoven,NED,PSV
+POR,SL Benfica,POR,Sport Lisboa e Benfica
+POR,Sporting CP,POR,Sporting Clube de Portugal
+FRA,AS Monaco,MCO,AS Monaco FC
