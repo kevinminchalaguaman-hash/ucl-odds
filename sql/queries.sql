@@ -1,9 +1,10 @@
--- Representative queries for the Champions League odds database.
--- Run them in pgAdmin (right-click the ucl database > Query Tool) or with:  psql -d ucl -f sql/queries.sql
--- Build the database first (see README). Query 9 also needs the backtest saved: python src/evaluate.py
+-- 9 example queries on the Champions League odds database.
+-- Run them in pgAdmin (right-click the ucl database > Query Tool), with psql -d ucl -f sql/queries.sql,
+-- or in step 10 of run_on_codebench.ipynb. Build the database first (see README); query 9 also needs
+-- the backtest from python src/evaluate.py.
 
 
--- 1. The league table after matchday 6 of this season (joins three tables through the standings view).
+-- 1. The league table after matchday 6 of this season (joins through the standings view).
 SELECT st.rank_approx AS pos, t.name AS club, st.points, st.goal_diff, st.goals_for
 FROM standings_by_matchday st
 JOIN seasons s USING (season_id)
@@ -13,7 +14,7 @@ ORDER BY st.rank_approx
 LIMIT 10;
 
 
--- 2. Points of the clubs in 8th, 24th and 25th place in each finished league phase (CTE + FILTER).
+-- 2. Points of 8th, 24th and 25th place in each finished league phase (CTE + FILTER).
 WITH final AS (
     SELECT s.label, st.points, st.rank_approx
     FROM standings_by_matchday st JOIN seasons s USING (season_id)
@@ -27,7 +28,7 @@ GROUP BY label
 ORDER BY label;
 
 
--- 3. Results by season: home wins, draws, goals per game (aggregation over group and league-phase games).
+-- 3. Results by season: home wins, draws and goals per game in group and league-phase games (GROUP BY).
 SELECT s.label,
        count(*) AS games,
        round(100.0 * avg((m.home_goals_90 > m.away_goals_90)::int), 1) AS home_win_pct,
@@ -39,7 +40,7 @@ GROUP BY s.label
 ORDER BY s.label;
 
 
--- 4. Data quality: clubs that appear under more than one spelling, across both sources (GROUP BY + HAVING).
+-- 4. Data quality: clubs found under more than one spelling, across both sources (GROUP BY + HAVING).
 SELECT t.name AS club, t.country, count(*) AS spellings,
        string_agg(a.alias || ' [' || a.source || ']', '; ' ORDER BY a.alias) AS all_spellings
 FROM team_aliases a JOIN teams t USING (team_id)
@@ -49,7 +50,7 @@ ORDER BY spellings DESC, club
 LIMIT 10;
 
 
--- 5. Debut clubs: in this season but with no Champions League game in any earlier season (NOT EXISTS).
+-- 5. Debut clubs: in this season, with no Champions League game in any earlier season (NOT EXISTS).
 SELECT t.name AS club, t.country
 FROM teams t
 WHERE EXISTS (SELECT 1 FROM team_matches tm JOIN seasons s USING (season_id)
@@ -59,7 +60,7 @@ WHERE EXISTS (SELECT 1 FROM team_matches tm JOIN seasons s USING (season_id)
 ORDER BY club;
 
 
--- 6. Each club's current Elo rating and how much it moved this season (window functions: FIRST_VALUE, LAST_VALUE).
+-- 6. Each club's current Elo rating and how much it moved this season (FIRST_VALUE and LAST_VALUE windows).
 WITH season_elo AS (
     SELECT e.team_id,
            FIRST_VALUE(e.elo_before) OVER w AS elo_start,
@@ -75,7 +76,7 @@ ORDER BY change DESC
 LIMIT 10;
 
 
--- 7. The model's training rows: every group or league-phase game, with both clubs' ratings from BEFORE
+-- 7. The goals model's training rows: each group or league-phase game with both clubs' ratings from before
 --    the match (two joins to elo_history), so no result leaks into its own prediction.
 SELECT s.label, count(*) AS games,
        round(avg(eh.elo_before - ea.elo_before)::numeric, 1) AS avg_home_elo_edge,
@@ -89,7 +90,7 @@ GROUP BY s.label
 ORDER BY s.label;
 
 
--- 8. How each club's top-24 chance changed after matchday 6 (self-join of the odds table).
+-- 8. How each club's top-24 chance changed from matchday 5 to 6 (the odds table joined to itself).
 SELECT t.name AS club,
        round((100 * prev.p_top24)::numeric, 1) AS top24_after_md5,
        round((100 * now.p_top24)::numeric, 1)  AS top24_after_md6,

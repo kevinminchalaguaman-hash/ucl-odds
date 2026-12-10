@@ -1,6 +1,6 @@
-# Loads one season from the football-data.org download into the database: finished matches go into
-# matches, and matches not played yet go into fixtures for the simulator.
-# Club names are matched to the clubs we already have; clubs never seen before are added as new teams.
+# Loads this season from the football-data.org download: finished games go into matches,
+# games not played yet go into fixtures for the simulator.
+# Each club is matched to a club we already have, or added as a new one.
 # Run it after load_db.py, because load_db.py rebuilds every table from scratch.
 
 import json
@@ -21,12 +21,11 @@ SEASON = int(sys.argv[1]) if len(sys.argv) > 1 else 2026
 DSN = dict(host=os.getenv("PGHOST", "localhost"), port=int(os.getenv("PGPORT", "5432")),
            user=os.getenv("PGUSER", "postgres"), dbname=os.getenv("PGDATABASE", "ucl"))
 
-# football-data.org uses ISO country codes, openfootball uses football (FIFA) codes.
-# Only the codes that differ need translating.
+# football-data.org uses ISO country codes and openfootball uses FIFA codes. Only the ones that differ are listed.
 COUNTRY = {"DEU": "GER", "NLD": "NED", "GRC": "GRE", "CHE": "SUI", "HRV": "CRO",
            "DNK": "DEN", "PRT": "POR", "BGR": "BUL"}
 
-# football-data.org stage names, mapped onto the stage names our database uses.
+# football-data.org stage names and the names our database uses.
 STAGE = {"LEAGUE_STAGE": "league_phase", "PLAYOFFS": "knockout_playoff", "LAST_16": "round_of_16",
          "QUARTER_FINALS": "quarterfinal", "SEMI_FINALS": "semifinal", "FINAL": "final"}
 
@@ -38,7 +37,7 @@ def side(part, which):
     return part.get(which, part.get(f"{which}Team"))
 
 
-# Turns the API's score into our columns. regularTime only exists for matches that went to extra time;
+# Turns the API's score into our columns. regularTime only exists for games that went to extra time;
 # otherwise fullTime is the 90-minute score.
 def scores(m):
     s = m["score"]
@@ -55,9 +54,8 @@ def scores(m):
     return out
 
 
-# Finds the team_id for a football-data.org club, in this order:
-# 1. a manual decision in team_aliases_manual.csv, 2. the exact same spelling from any source,
-# 3. the same normalised name in the same country. If none match, the club is new.
+# Finds the club's team_id, trying in order: the manual list, the exact same spelling,
+# then the same simplified name in the same country. If nothing matches, the club is new.
 def resolve(cur, cc, name, manual):
     is_manual = (cc, name) in manual
     cc, name = manual.get((cc, name), (cc, name))
@@ -69,9 +67,9 @@ def resolve(cur, cc, name, manual):
     key = tr.normalise(name)
     hits = {tid for alias, tid in cur.fetchall() if tr.normalise(alias) == key}
     if len(hits) > 1:
-        raise SystemExit(f"{cc} {name} matches more than one club; add a row to team_aliases_manual.csv")
+        raise SystemExit(f"{cc} {name} matches more than one club. Add a row for it to team_aliases_manual.csv.")
     if hits:
-        return hits.pop(), "normalised"
+        return hits.pop(), "simplified"
     return None, "new"
 
 
@@ -92,8 +90,8 @@ def main():
     cur.execute("SELECT season_id FROM seasons WHERE label = %s", (label,))
     season_id = cur.fetchone()[0]
 
-    # Match every club to a team_id, adding new clubs, and save each spelling as an alias.
-    team_id, report = {}, {"exact": [], "manual": [], "normalised": [], "new": []}
+    # Match every club to a team_id (adding new clubs) and save each spelling.
+    team_id, report = {}, {"exact": [], "manual": [], "simplified": [], "new": []}
     for t in teams:
         cc = COUNTRY.get(t["area"]["code"], t["area"]["code"])
         tid, how = resolve(cur, cc, t["name"], manual)
@@ -105,15 +103,14 @@ def main():
         team_id[t["id"]] = tid
         report[how].append(f"{cc} {t['name']}")
 
-    # Reloading replaces this season's football-data.org rows, so running it after every matchday
-    # never creates duplicates. Their Elo rows go first, because elo_history points at these matches
-    # (elo.py rebuilds all ratings afterwards anyway).
+    # Remove this season's old rows first, so reloading after every matchday never makes duplicates.
+    # The Elo rows go first because they point at these matches (elo.py rebuilds them anyway).
     cur.execute("""DELETE FROM elo_history WHERE match_id IN
                    (SELECT match_id FROM matches WHERE season_id = %s AND source = %s)""", (season_id, SOURCE))
     cur.execute("DELETE FROM matches WHERE season_id = %s AND source = %s", (season_id, SOURCE))
     cur.execute("DELETE FROM fixtures WHERE season_id = %s AND source = %s", (season_id, SOURCE))
 
-    # Finished matches go into matches; scheduled ones with both clubs known go into fixtures.
+    # Finished games go into matches; scheduled games with both clubs known go into fixtures.
     played = scheduled = skipped = 0
     for m in matches:
         stage = STAGE.get(m["stage"])
@@ -143,10 +140,13 @@ def main():
             skipped += 1
     conn.commit()
 
-    print(f"{label}: {played} finished matches loaded, {scheduled} fixtures loaded, {skipped} skipped")
-    print(f"clubs: {len(report['exact'])} exact, {len(report['manual'])} manual, "
-          f"{len(report['normalised'])} by normalised name, {len(report['new'])} new")
-    for how in ["manual", "normalised", "new"]:
+    # Show what was loaded and how each club was matched.
+    print(f"{label} loaded: {played} finished games, {scheduled} games still to play")
+    if skipped:
+        print(f"  {skipped} games skipped (other stages, or a club not known yet)")
+    print(f"Clubs: {len(report['exact'])} exact name, {len(report['manual'])} manual list, "
+          f"{len(report['simplified'])} simplified name, {len(report['new'])} new")
+    for how in ["manual", "simplified", "new"]:
         for name in report[how]:
             print(f"  {how}: {name}")
     conn.close()

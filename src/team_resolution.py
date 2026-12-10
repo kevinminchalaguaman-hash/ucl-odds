@@ -1,13 +1,10 @@
-"""Entity resolution for club names.
+# Matches the different spellings of a club's name to one club.
+#   1. Simplify each spelling: lowercase, no accents or punctuation, and no filler words like FC, CF or de.
+#   2. Spellings from the same country that simplify to the same text are the same club.
+#   3. The cases the rules miss ("Inter" and "FC Internazionale Milano") come from data/team_aliases_manual.csv.
+#   4. Check the result: a season's file uses one spelling per club, so two spellings that appear
+#      in the same season are two different clubs and must never be merged.
 
-Step 1: normalise spellings (lowercase, strip accents/punctuation, drop filler tokens like FC / CF / de).
-Step 2: merge spellings that normalise identically within the same country.
-Step 3: apply manual overrides from data/team_aliases_manual.csv for the cases rules cannot catch
-        (e.g. "Inter" vs "FC Internazionale Milano", "SL Benfica" vs "Sport Lisboa e Benfica").
-Step 4: validate. Within one season the source uses ONE spelling per club, so two spellings that
-        appear in the same season can never be the same club. Any merged cluster that breaks this
-        rule is a wrong merge.
-"""
 import difflib
 import re
 import unicodedata
@@ -15,10 +12,12 @@ from pathlib import Path
 
 import pandas as pd
 
+# Words that don't help tell clubs apart.
 FILLER = {"fc", "cf", "afc", "sc", "sk", "fk", "ss", "ssc", "ac", "as", "vfl", "vfb", "kaa", "krc",
           "rsc", "club", "de", "04", "29", "1909", "1899", "1"}
 
 
+# "Club Atlético de Madrid" -> "atletico madrid".
 def normalise(name: str) -> str:
     s = unicodedata.normalize("NFKD", name)
     s = "".join(c for c in s if not unicodedata.combining(c)).lower()
@@ -27,8 +26,8 @@ def normalise(name: str) -> str:
     return " ".join(toks) if toks else s.strip()
 
 
+# One row per spelling (with its country), and the seasons it appears in.
 def spellings(matches: pd.DataFrame) -> pd.DataFrame:
-    """One row per (country, spelling) with the seasons it appears in."""
     a = matches[["season", "home_raw", "home_cc"]].set_axis(["season", "raw", "cc"], axis=1)
     b = matches[["season", "away_raw", "away_cc"]].set_axis(["season", "raw", "cc"], axis=1)
     both = pd.concat([a, b])
@@ -38,10 +37,11 @@ def spellings(matches: pd.DataFrame) -> pd.DataFrame:
     return g
 
 
+# Gives every spelling a club key. The manual list can point a spelling at a club in another country,
+# for example AS Monaco is FRA in older files and MCO in newer ones.
+# Each club is named by its most recent spelling.
 def build_clusters(sp: pd.DataFrame, manual: pd.DataFrame | None = None) -> pd.DataFrame:
     sp = sp.copy()
-    # manual overrides: (country, spelling) -> (country, spelling) it should be merged into.
-    # The target country may differ, e.g. AS Monaco is FRA in older files and MCO in newer ones.
     override = {}
     if manual is not None and len(manual):
         override = {(r.cc, r.raw): (r.merge_into_cc, r.merge_into) for r in manual.itertuples()}
@@ -50,15 +50,14 @@ def build_clusters(sp: pd.DataFrame, manual: pd.DataFrame | None = None) -> pd.D
         tcc, traw = override.get((cc, raw), (cc, raw))
         clusters.append(f"{tcc}|{normalise(traw)}")
     sp["cluster"] = clusters
-    # canonical name and country = the most recent spelling in the cluster
     latest = sp.sort_values("last_season").groupby("cluster").tail(1).set_index("cluster")
     sp["canonical"] = sp.cluster.map(latest.raw)
     sp["canonical_cc"] = sp.cluster.map(latest.cc)
     return sp
 
 
+# Wrong merges: two spellings of the same "club" that appear in the same season.
 def violations(sp: pd.DataFrame):
-    """Clusters whose spellings overlap in a season (must be different clubs, so the merge is wrong)."""
     bad = []
     for cluster, grp in sp.groupby("cluster"):
         if len(grp) < 2:
@@ -72,11 +71,11 @@ def violations(sp: pd.DataFrame):
     return bad
 
 
+# Possible missed merges to check by hand: similar spellings from one country that never share a season.
+# This is how the entries in the manual list were found.
 def candidate_pairs(sp: pd.DataFrame, min_ratio: float = 0.45):
-    """Unmerged spellings in the same country that never share a season: possible duplicates to review."""
     out = []
     for cc, grp in sp.groupby("cc"):
-        reps = grp.drop_duplicates("cluster")
         rows = list(grp.itertuples())
         for i in range(len(rows)):
             for j in range(i + 1, len(rows)):
@@ -91,6 +90,7 @@ def candidate_pairs(sp: pd.DataFrame, min_ratio: float = 0.45):
     return out
 
 
+# Reads the manual list of merges (lines starting with # are skipped).
 def load_manual(path: Path) -> pd.DataFrame:
     if path.exists():
         return pd.read_csv(path, comment="#")

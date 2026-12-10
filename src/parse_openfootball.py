@@ -8,27 +8,31 @@ from pathlib import Path
 
 import pandas as pd
 
-#Turns the three-letter month abbreviation into a number, 1-12
+# Turns the three-letter month abbreviation into a number, 1-12.
 MONTHS = {m: i for i, m in enumerate(
     ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], start=1)}
 
+# Patterns for the lines in a file: stage headings, dates, kickoff times, and match rows.
 STAGE_RE = re.compile(r"^▪\s*(.+?)\s*$")
 DATE_RE = re.compile(r"^\s+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+([A-Z][a-z]{2})\s+(\d{1,2})(?:\s+(\d{4}))?\s*$")
 TIME_RE = re.compile(r"^\s*(\d{1,2}:\d{2})\s+")
 ROW_RE = re.compile(r"^(?P<home>.+?)\s+\((?P<hc>[A-Z]{3})\)\s+v\s+(?P<away>.+?)\s+\((?P<ac>[A-Z]{3})\)\s+(?P<score>\S.*)$")
 
+# Patterns for the three score formats: penalties, extra time, and regular.
 SC = r"(\d+)-(\d+)"
 SCORE_PEN = re.compile(rf"^{SC}\s+pen\.\s+{SC}\s+a\.e\.t\.\s+\((?P<inner>[^)]*)\)$")
 SCORE_AET = re.compile(rf"^{SC}\s+a\.e\.t\.\s+\((?P<inner>[^)]*)\)$")
 SCORE_REG = re.compile(rf"^{SC}(?:\s+\({SC}\))?$")
 
 
+# "2024-25" -> 2024.
 def season_start_year(label: str) -> int:
     return int(label[:4])
 
 
+# Reads the scores in the brackets of an extra-time row: "2-2, 0-2" is the 90-minute and half-time score.
+# A single score like "0-0" is unclear (it could be either), so it is flagged.
 def parse_inner(inner: str):
-    """'2-2, 0-2' -> ((2,2),(0,2)); '0-0' -> ((0,0),None) meaning a single, ambiguous value."""
     parts = [p.strip() for p in inner.split(",") if p.strip()]
     pairs = [tuple(int(x) for x in p.split("-")) for p in parts]
     if len(pairs) == 2:
@@ -38,6 +42,7 @@ def parse_inner(inner: str):
     return None, None, True
 
 
+# Reads one season's file line by line. Returns its matches and any lines it could not read.
 def parse_file(path: Path, season: str):
     start = season_start_year(season)
     rows, failures = [], []
@@ -48,6 +53,9 @@ def parse_file(path: Path, season: str):
         if m:
             stage_raw = m.group(1)
             continue
+
+        # Dates have no year. Aug-Dec are in the season's first year and Jan-Jul in its second,
+        # except knockout games in August, which only happened in the 2019-20 restart (August 2020).
         m = DATE_RE.match(line)
         if m:
             mon, day, yr = MONTHS[m.group(1)], int(m.group(2)), m.group(3)
@@ -57,6 +65,8 @@ def parse_file(path: Path, season: str):
             continue
         if " v " not in line or stage_raw is None:
             continue
+
+        # A match row: optional kickoff time, the two clubs with their country codes, then the score.
         kick = None
         t = TIME_RE.match(line)
         if t:
@@ -89,25 +99,26 @@ def parse_file(path: Path, season: str):
         else:
             failures.append((season, lineno, "score", score))
             continue
-        # extra-time rows: take the 90-minute score from the parentheses
+
+        # Extra-time rows: the 90-minute score is in the brackets. If it is unclear, a 0-0 after extra time
+        # must also have been 0-0 after 90 minutes; any other unclear score is left empty instead of guessed.
         ft, ht, single = parse_inner(inner)
         if not single:
             rec.update(home_goals_90=ft[0], away_goals_90=ft[1], home_goals_ht=ht[0], away_goals_ht=ht[1])
         elif (rec["home_goals_aet"], rec["away_goals_aet"]) == (0, 0):
-            # nothing can be scored in extra time to change a 0-0, so the 90-minute score is 0-0
             rec.update(home_goals_90=0, away_goals_90=0, ft_inferred=True)
-        # else leave the 90-minute score NULL (ambiguous) rather than guess
         rows.append(rec)
     return rows, failures
 
 
+# Turns the stage headings in the files into a stage, a group letter, and a matchday number.
+# The 2023-24 file leaves out the group letter.
 def stage_info(stage_raw: str, season_format: str):
-    """Map the many raw labels onto a clean (stage, stage_detail, matchday)."""
     s = stage_raw.replace("Gruppe", "Group")
     md = re.search(r"Matchday (\d+)", s)
     matchday = int(md.group(1)) if md else None
     if s.startswith("Group, Matchday"):
-        return "group", None, matchday          # 2023-24 omits the group letter
+        return "group", None, matchday
     if re.match(r"^Group [A-H]$", s):
         return "group", s, None
     if s.startswith("League,"):
@@ -118,9 +129,10 @@ def stage_info(stage_raw: str, season_format: str):
                       ("Semifinals", "semifinal"), ("Final", "final")]:
         if s.endswith(key):
             return name, None, None
-    raise ValueError(f"Unrecognised stage label: {stage_raw!r}")
+    raise ValueError(f"Unknown stage heading: {stage_raw!r}")
 
 
+# Reads every season file in the folder into one DataFrame.
 def load_all(raw_dir: Path):
     frames, all_fail = [], []
     for path in sorted(raw_dir.glob("20??-??.txt")):
@@ -133,8 +145,8 @@ def load_all(raw_dir: Path):
     info = df.apply(lambda r: stage_info(r["stage_raw"], r["season_format"]), axis=1, result_type="expand")
     df[["stage", "stage_detail", "matchday"]] = info
 
-    # Older group-stage files have no matchday number. Each group has 2 matches per matchday,
-    # listed chronologically, so number them in file order within each group.
+    # Older group-stage files have no matchday numbers. Each group plays 2 games per matchday, listed in date order,
+    # so the games are numbered in file order within each group.
     need = df["stage"].eq("group") & df["matchday"].isna()
     order = df[need].groupby(["season", "stage_raw"]).cumcount()
     df.loc[need, "matchday"] = order // 2 + 1
@@ -142,10 +154,11 @@ def load_all(raw_dir: Path):
     return df, all_fail
 
 
+# Running this file on its own reads all seasons and reports any lines it could not read.
 if __name__ == "__main__":
     import sys
     raw = Path(sys.argv[1] if len(sys.argv) > 1 else "data/raw")
     df, fails = load_all(raw)
-    print(f"parsed {len(df)} matches from {df.season.nunique()} seasons; {len(fails)} parse failures")
+    print(f"{len(df)} matches read from {df.season.nunique()} seasons, {len(fails)} lines could not be read")
     for f in fails[:10]:
-        print("  FAIL", f)
+        print("  could not read:", f)

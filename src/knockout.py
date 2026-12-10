@@ -1,8 +1,8 @@
-# A fun "what could happen" extension: takes the simulator's 10,000 final league tables and plays out the
-# whole knockout bracket in each one, counting how often every club reaches each round and wins the trophy.
-# It reuses the Elo goals model, but it is NOT backtested (two seasons of knockouts are too few to test it).
-# Simplifications: ratings stay fixed until May; a tie level after two legs is decided by a weighted coin flip
-# instead of extra time and penalties; the draws inside each bracket path are random, like the real ones.
+# A fun extra: plays out the whole knockout bracket in each of the simulator's 10,000 final tables and counts
+# how often every club reaches each round and wins the trophy. It reuses the goals model, but it is not
+# backtested (two seasons of knockouts are too few to test it).
+# Simplifications: ratings stay fixed until May, and a tie that is level after two legs is decided by a coin flip
+# weighted by Elo instead of extra time and penalties. The draws inside each bracket path are random, like the real ones.
 #   python src/knockout.py              this season, after its last completed matchday
 #   python src/knockout.py 2025-26 6    any league-phase season, as of any matchday
 
@@ -15,12 +15,11 @@ import pandas as pd
 import psycopg2
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from simulate import DSN, N_SIMS, simulate  # noqa: E402
+from simulate import DSN, simulate  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# UEFA's bracket (Article 19): each path pairs two seeds from the top 8 with the winners of two playoff ties.
-# For each path: (top-8 pair, seeded playoff pair 9-16, unseeded playoff pair 17-24), as league positions.
+# UEFA's bracket (Article 19), as league places. Each path: (top-8 pair, seeded playoff pair, unseeded playoff pair).
 PATHS = {"A": ((1, 2), (15, 16), (17, 18)),
          "B": ((3, 4), (13, 14), (19, 20)),
          "C": ((5, 6), (11, 12), (21, 22)),
@@ -41,13 +40,12 @@ def main():
     def at(position):
         return order[:, position - 1]
 
-    # Expected goals from the Elo goals model. home=1 for the home side, 0 for the away side,
-    # and 0.5 for both sides at the neutral-venue final.
+    # Goals from the goals model: home=1 for the home side, 0 for the away side, 0.5 for both at the neutral final.
     def goals(a, b_, home):
         lam = np.exp(b["Intercept"] + b["elo_diff"] * (elo[a] - elo[b_]) / 100 + b["home"] * home)
         return rng.poisson(lam)
 
-    # If a tie is level, extra time and penalties are replaced by a coin flip weighted by the Elo gap.
+    # A level tie is decided by a coin flip weighted by the Elo gap (in place of extra time and penalties).
     def coin(a, b_):
         return rng.random(N) < 1 / (1 + 10 ** (-(elo[a] - elo[b_]) / 400))
 
@@ -69,12 +67,13 @@ def main():
         flip = rng.random(N) < 0.5
         return np.where(flip, x1, x2), np.where(flip, x2, x1)
 
+    # How many simulations each club reached each round in.
     reached = {r: np.zeros(T) for r in ["R16", "QF", "SF", "Final", "Winner"]}
 
     def count(rnd, winners):
         np.add.at(reached[rnd], winners, 1)
 
-    # Playoffs and Round of 16, path by path. Each top-8 club's slot is then drawn into one half of the bracket.
+    # Playoffs and Round of 16, path by path. The two winners of each path are then drawn into the two halves.
     halves = {1: {}, 2: {}}
     for path, (top, seeded, unseeded) in PATHS.items():
         u1, u2 = draw(at(unseeded[0]), at(unseeded[1]))
@@ -102,26 +101,29 @@ def main():
         finalists.append(s)
     count("Winner", final(*finalists))
 
+    # Save all 36 clubs, then print the top 16 by title chance.
     clubs = league.set_index("team_id").loc[x["teams"]]
     out = pd.DataFrame({"club": clubs.club.to_numpy(), "top24": clubs.p_top24.to_numpy()})
     for r in reached:
         out[r] = reached[r] / N
     out = out.sort_values(["Winner", "Final", "SF"], ascending=False)
     (ROOT / "reports").mkdir(exist_ok=True)
-    out.to_csv(ROOT / "reports" / f"knockout_{x['label']}_md{x['as_of']}.csv", index=False)
+    csv = f"reports/knockout_{x['label']}_md{x['as_of']}.csv"
+    out.to_csv(ROOT / csv, index=False)
 
     show = out.copy()
     for c in ["top24", "R16", "QF", "SF", "Final", "Winner"]:
         show[c] = (show[c] * 100).round(1)
-    print(f"{x['label']} after matchday {x['as_of']}: chance (%) of reaching each round, {N:,} simulated seasons")
+    print(f"{x['label']} after matchday {x['as_of']}: chance (%) of reaching each round ({N:,} simulated seasons)")
+    print(f"Top 16 by title chance. All 36 clubs are in {csv}")
     print(show.head(16).to_string(index=False))
+    print()
 
     # Each round has a fixed number of places, so the chances must add up to it.
     sums = {r: out[r].sum() for r in reached}
     expect = {"R16": 16, "QF": 8, "SF": 4, "Final": 2, "Winner": 1}
     ok = all(abs(sums[r] - expect[r]) < 1e-6 for r in expect)
-    print(f"\n{'PASS' if ok else 'FAIL'}  chances add up to 16, 8, 4, 2 and 1 club per round "
-          f"({', '.join(f'{sums[r]:.2f}' for r in expect)})")
+    print(f"{'PASS' if ok else 'FAIL'}  Chances add up to 16, 8, 4, 2 and 1 club per round")
 
 
 if __name__ == "__main__":

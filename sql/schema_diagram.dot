@@ -1,52 +1,52 @@
 digraph schema {
-  graph [rankdir=LR, splines=true, nodesep=0.35, ranksep=0.9, fontname="Helvetica", bgcolor="white", pad=0.2];
-  node  [shape=plain, fontname="Helvetica", fontsize=10];
-  edge  [color="#555555", arrowsize=0.7, fontname="Helvetica", fontsize=8, fontcolor="#555555"];
+  graph [rankdir=LR, splines=true, nodesep=0.15, ranksep=0.6, fontname="Georgia", bgcolor="white", pad=0.2];
+  node  [shape=plain, fontname="Georgia", fontsize=12];
+  edge  [color="#5A5A5A", arrowsize=0.7, fontname="Georgia", fontsize=8, fontcolor="#555555"];
 
-  seasons [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#257de0">
-    <tr><td bgcolor="#257de0"><font color="white"><b>seasons</b> (13)</font></td></tr>
+  seasons [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#3C3C3C">
+    <tr><td bgcolor="#ECE9E1"><font color="#1C1C1C"><b>seasons</b> (13)</font></td></tr>
     <tr><td align="left" port="pk"><u>season_id</u></td></tr>
     <tr><td align="left">label, start_year</td></tr>
     <tr><td align="left">format</td></tr></table>>];
 
-  teams [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#257de0">
-    <tr><td bgcolor="#257de0"><font color="white"><b>teams</b> (106)</font></td></tr>
+  teams [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#3C3C3C">
+    <tr><td bgcolor="#ECE9E1"><font color="#1C1C1C"><b>teams</b> (106)</font></td></tr>
     <tr><td align="left" port="pk"><u>team_id</u></td></tr>
     <tr><td align="left">name, country</td></tr></table>>];
 
-  team_aliases [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#257de0">
-    <tr><td bgcolor="#257de0"><font color="white"><b>team_aliases</b> (162)</font></td></tr>
+  team_aliases [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#3C3C3C">
+    <tr><td bgcolor="#ECE9E1"><font color="#1C1C1C"><b>team_aliases</b> (162)</font></td></tr>
     <tr><td align="left"><u>alias, country, source</u></td></tr>
     <tr><td align="left" port="fk">team_id</td></tr></table>>];
 
-  matches [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#257de0">
-    <tr><td bgcolor="#257de0"><font color="white"><b>matches</b> (1,730)</font></td></tr>
+  matches [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#3C3C3C">
+    <tr><td bgcolor="#ECE9E1"><font color="#1C1C1C"><b>matches</b> (1,730)</font></td></tr>
     <tr><td align="left" port="pk"><u>match_id</u></td></tr>
     <tr><td align="left" port="season">season_id</td></tr>
     <tr><td align="left">stage, matchday, match_date</td></tr>
     <tr><td align="left" port="teams">home_team_id, away_team_id</td></tr>
     <tr><td align="left">home/away_goals_90, _ht, _aet, pens</td></tr></table>>];
 
-  fixtures [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#257de0">
-    <tr><td bgcolor="#257de0"><font color="white"><b>fixtures</b> (36)</font></td></tr>
+  fixtures [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#3C3C3C">
+    <tr><td bgcolor="#ECE9E1"><font color="#1C1C1C"><b>fixtures</b> (36)</font></td></tr>
     <tr><td align="left"><u>fixture_id</u></td></tr>
     <tr><td align="left" port="season">season_id</td></tr>
     <tr><td align="left">stage, matchday, match_date</td></tr>
     <tr><td align="left" port="teams">home_team_id, away_team_id</td></tr></table>>];
 
-  elo_history [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#257de0">
-    <tr><td bgcolor="#257de0"><font color="white"><b>elo_history</b> (3,460)</font></td></tr>
+  elo_history [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#3C3C3C">
+    <tr><td bgcolor="#ECE9E1"><font color="#1C1C1C"><b>elo_history</b> (3,460)</font></td></tr>
     <tr><td align="left" port="pk"><u>match_id, team_id</u></td></tr>
     <tr><td align="left">match_date</td></tr>
     <tr><td align="left">elo_before, elo_after</td></tr></table>>];
 
-  odds [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#257de0">
-    <tr><td bgcolor="#257de0"><font color="white"><b>odds</b></font></td></tr>
+  odds [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#3C3C3C">
+    <tr><td bgcolor="#ECE9E1"><font color="#1C1C1C"><b>odds</b></font></td></tr>
     <tr><td align="left" port="pk"><u>season_id, as_of_matchday,</u></td></tr>
     <tr><td align="left"><u>model, team_id</u></td></tr>
     <tr><td align="left">p_top8, p_top24, mean_points</td></tr></table>>];
 
-  node [shape=box, style="rounded,dashed", color="#9a9a9a", fontcolor="#444444", fontsize=9];
+  node [shape=box, style="rounded,dashed", color="#17805A", fontcolor="#17805A", fontsize=11];
   team_matches [label="team_matches (view)\none row per club per match"];
   standings [label="standings_by_matchday (view)\nleague table after every matchday"];
   elo_current [label="team_elo_current (view)\nlatest rating per club"];
@@ -61,8 +61,10 @@ digraph schema {
   odds:pk -> seasons:pk;
   odds:pk -> teams:pk;
 
-  edge [style=dashed, color="#9a9a9a", arrowhead=none];
+  edge [style=dashed, color="#17805A", arrowhead=none];
   matches -> team_matches;
-  team_matches -> standings;
+  team_matches -> standings [constraint=false];
+  {rank=same; seasons; teams; team_matches; standings; elo_current}
+  {rank=same; elo_history; team_aliases}
   elo_history -> elo_current;
 }

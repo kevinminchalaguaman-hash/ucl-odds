@@ -1,8 +1,7 @@
-"""Parse the raw openfootball files, resolve club names, and load everything into PostgreSQL.
+# Loads the 12 openfootball seasons (2014-15 to 2025-26) into PostgreSQL.
+# It reads the text files, matches each club-name spelling to one club, rebuilds the tables from sql/schema.sql,
+# and inserts everything in one transaction, so a failed load leaves nothing half-done.
 
-Run:  python3 -I src/load_db.py
-Connection settings come from environment variables (defaults match the local dev server).
-"""
 import os
 import sys
 from pathlib import Path
@@ -20,8 +19,8 @@ DSN = dict(host=os.getenv("PGHOST", "localhost"), port=int(os.getenv("PGPORT", "
            user=os.getenv("PGUSER", "postgres"), dbname=os.getenv("PGDATABASE", "ucl"))
 
 
+# Turns pandas' missing values into None (NULL in the database) and numpy numbers into plain Python numbers.
 def none_if_na(v):
-    """Turn pandas/numpy missing values into None and numpy numbers into plain Python numbers."""
     if v is None or (not isinstance(v, str) and pd.isna(v)):
         return None
     if hasattr(v, "item"):
@@ -30,23 +29,25 @@ def none_if_na(v):
 
 
 def main():
+    # Read the files and match spellings to clubs. Stop before touching the database if anything is wrong.
     matches, failures = load_all(ROOT / "data" / "raw")
     if failures:
-        raise SystemExit(f"{len(failures)} rows failed to parse, fix the parser first: {failures[:3]}")
+        raise SystemExit(f"Could not read {len(failures)} rows, for example: {failures[:3]}")
 
     sp = tr.spellings(matches)
     manual = tr.load_manual(ROOT / "data" / "team_aliases_manual.csv")
     clusters = tr.build_clusters(sp, manual)
     bad = tr.violations(clusters)
     if bad:
-        raise SystemExit(f"wrong club merges (spellings share a season): {bad}")
+        raise SystemExit(f"Wrong merge, these spellings play in the same season: {bad}")
 
+    # Rebuild the empty tables.
     conn = psycopg2.connect(**DSN)
     conn.autocommit = False
     cur = conn.cursor()
     cur.execute((ROOT / "sql" / "schema.sql").read_text())
 
-    # seasons
+    # Seasons.
     seasons = sorted(matches.season.unique())
     execute_values(cur, "INSERT INTO seasons (label, start_year, format) VALUES %s",
                    [(s, season_start_year(s), "league_phase" if season_start_year(s) >= 2024 else "group_stage")
@@ -54,7 +55,7 @@ def main():
     cur.execute("SELECT label, season_id FROM seasons")
     season_id = dict(cur.fetchall())
 
-    # teams: one per cluster, named by the most recent spelling
+    # Clubs: one row per club, named by its most recent spelling.
     clubs = clusters.drop_duplicates("cluster")[["cluster", "canonical", "canonical_cc"]]
     execute_values(cur, "INSERT INTO teams (name, country) VALUES %s",
                    [(r.canonical, r.canonical_cc) for r in clubs.itertuples()])
@@ -62,12 +63,12 @@ def main():
     tid = {(n, c): i for n, c, i in cur.fetchall()}
     cluster_team = {r.cluster: tid[(r.canonical, r.canonical_cc)] for r in clubs.itertuples()}
 
-    # aliases
+    # Every spelling, linked to its club.
     execute_values(cur, "INSERT INTO team_aliases (alias, country, source, team_id) VALUES %s",
                    [(r.raw, r.cc, "openfootball", cluster_team[r.cluster]) for r in clusters.itertuples()])
     spelling_team = {(r.cc, r.raw): cluster_team[r.cluster] for r in clusters.itertuples()}
 
-    # matches
+    # Matches.
     rows = []
     for r in matches.itertuples():
         rows.append((
@@ -82,9 +83,11 @@ def main():
          home_goals_aet, away_goals_aet, penalties, home_pens, away_pens) VALUES %s""", rows)
     conn.commit()
 
+    # Show how many rows each table got.
+    print(f"Rows loaded ({seasons[0]} to {seasons[-1]})")
     for t in ["seasons", "teams", "team_aliases", "matches"]:
         cur.execute(f"SELECT count(*) FROM {t}")
-        print(f"{t:13s} {cur.fetchone()[0]:5d} rows")
+        print(f"  {t:13s} {cur.fetchone()[0]:5d}")
     conn.close()
 
 

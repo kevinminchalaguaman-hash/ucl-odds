@@ -1,15 +1,16 @@
--- This schema builds the PostgreSQL database for our Champions League project: it drops and rebuilds
--- the seasons, teams, team_aliases, matches and fixtures tables with rules that block bad data (like a
--- club playing itself), and adds two views that give each club's result in every match and the league
--- table after every matchday.
--- We designed it after cleaning the openfootball files with pandas, so each problem we found there
--- (different club spellings, extra-time scores, missing kickoff times) became a table, column or
--- rule here.
+-- This schema builds the PostgreSQL database for my Champions League project. It drops and rebuilds
+-- 7 tables (seasons, teams, team_aliases, matches, fixtures, elo_history, odds) with rules that block bad
+-- data, like a club playing itself, and 3 views: each club's result in every match, the league table after
+-- every matchday, and each club's latest Elo rating.
+-- I designed it after cleaning the openfootball files with pandas, so each problem found there
+-- (different club spellings, extra-time scores, missing kickoff times) became a table, column or rule here.
 
+-- Remove the old views and tables first, so the whole database can be rebuilt from scratch.
 DROP VIEW  IF EXISTS team_elo_current CASCADE;
 DROP VIEW  IF EXISTS standings_by_matchday CASCADE;
 DROP VIEW  IF EXISTS team_matches CASCADE;
 DROP TABLE IF EXISTS odds, elo_history, fixtures, matches, team_aliases, teams, seasons CASCADE;
+
 -- One row per season. format says whether it used the old group stage or the new league phase.
 CREATE TABLE seasons (
     season_id   SERIAL PRIMARY KEY,
@@ -141,7 +142,6 @@ SELECT team_id, match_date AS as_of, elo_after AS elo
 FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY team_id ORDER BY match_date DESC, match_id DESC) AS rn
       FROM elo_history) latest
 WHERE rn = 1;
-
 
 -- The simulator's output: each club's chance of finishing in the top 8 and the top 24, kept for every
 -- season, matchday and model it was run for, so the odds after different matchdays can be compared.

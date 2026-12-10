@@ -1,7 +1,7 @@
-# Simulates the rest of a league phase 10,000 times and counts how often each club finishes in the top 8
-# (straight to the Round of 16) and the top 24 (into the knockout stage). The odds are saved in the odds table.
-# Goals for each remaining game come from the Elo goals model: a Poisson regression fitted only on seasons
-# before the one being simulated, so a backtest never sees its own results.
+# Plays the rest of a league phase 10,000 times and counts how often each club finishes in the top 8
+# (straight to the Round of 16) and the top 24 (into the knockout stage). The odds go into the odds table.
+# Goals for each remaining game come from a Poisson model fitted only on seasons before the one being
+# simulated, so a backtest never sees its own results.
 #   python src/simulate.py              this season, after its last completed matchday
 #   python src/simulate.py 2024-25 5    a past season as it stood after matchday 5 (a backtest)
 #   python src/simulate.py 2024-25 8    no games left, so it must reproduce the real final table
@@ -29,12 +29,13 @@ MODEL = "elo_poisson"
 SEED = 2026
 
 
+# Runs a query with named parameters and returns a DataFrame.
 def q(conn, sql, **params):
     return pd.read_sql(sql, conn, params=params)
 
 
-# The Elo goals model: log(expected goals) = a + b * (Elo gap / 100) + c * (playing at home).
-# Fitted on group-stage and league-phase games of earlier seasons only, using each club's rating before the match.
+# The goals model: log(expected goals) = a + b * (Elo gap / 100) + c * (playing at home).
+# Fitted on group and league-phase games of earlier seasons, using each club's rating from before the match.
 def fit_goal_model(conn, start_year):
     rows = q(conn, """
         SELECT m.home_goals_90 AS goals, eh.elo_before AS elo_for, ea.elo_before AS elo_against, 1 AS home
@@ -52,7 +53,7 @@ def fit_goal_model(conn, start_year):
     return smf.glm("goals ~ elo_diff + home", data=rows, family=sm.families.Poisson()).fit()
 
 
-# Every league-phase game of the season: played ones from matches (with goals), unplayed ones from fixtures.
+# Every league-phase game of the season: played ones from matches (with goals), the rest from fixtures.
 def league_games(conn, season_id):
     return q(conn, """
         SELECT home_team_id AS home, away_team_id AS away, matchday, match_date,
@@ -63,7 +64,7 @@ def league_games(conn, season_id):
         FROM fixtures WHERE season_id = %(s)s AND stage = 'league_phase'""", s=season_id)
 
 
-# Each club's latest Elo rating on or before a date, using a window function to pick its most recent match.
+# Each club's latest Elo rating on or before a date (a window function picks its most recent match).
 def ratings_on(conn, day):
     r = q(conn, """
         SELECT team_id, elo_after AS elo FROM (
@@ -74,9 +75,9 @@ def ratings_on(conn, day):
     return dict(zip(r.team_id, r.elo))
 
 
-# Adds up the table columns UEFA uses, for many simulated seasons at once.
-# hg and ag hold goals with one row per simulation and one column per game; H and A mark each game's
-# home and away club (games x clubs), so a matrix product sums each club's games.
+# Adds up the table columns UEFA uses, for all simulated seasons at once.
+# hg and ag hold goals (one row per simulation, one column per game). H and A mark each game's home and
+# away club (games x clubs), so a matrix product adds up each club's games.
 def table_stats(hg, ag, H, A):
     home_win, away_win, draw = (hg > ag).astype(int), (hg < ag).astype(int), (hg == ag).astype(int)
     gf = hg @ H + ag @ A
@@ -86,7 +87,7 @@ def table_stats(hg, ag, H, A):
                 wins=home_win @ H + away_win @ A, away_wins=away_win @ A)
 
 
-# The clubs that really finished in the top 8 and the top 24, read from who played which knockout round:
+# The clubs that really finished in the top 8 and top 24, read from who played which knockout round:
 # Round of 16 clubs that skipped the playoff were the top 8, and the playoff clubs were 9th to 24th.
 def real_qualifiers(conn, season_id):
     real = q(conn, """SELECT DISTINCT t.team_id, m.stage FROM matches m
@@ -97,17 +98,17 @@ def real_qualifiers(conn, season_id):
     return top8, top8 | playoff
 
 
-# Runs one simulation and saves its odds. label=None means the latest season; as_of=None means its last
-# completed matchday. Returns one row per club. quiet=True skips the printout (used by evaluate.py).
-# keep=True also returns the simulated tables and the model, for knockout.py.
+# Runs one simulation and saves its odds. label=None means the latest season, as_of=None its last
+# completed matchday. Returns one row per club. quiet=True skips the printout (used by evaluate.py),
+# and keep=True also returns the simulated tables and the model (used by knockout.py).
 def simulate(conn, label=None, as_of=None, quiet=False, keep=False):
     seasons = q(conn, "SELECT season_id, label, start_year FROM seasons WHERE format = 'league_phase' ORDER BY start_year")
     label = label or seasons.label.iloc[-1]
     season = seasons[seasons.label == label].iloc[0]
     games = league_games(conn, int(season.season_id))
 
-    # Played games count as played only up to the chosen matchday. By default that's the last matchday
-    # where every game has been played; anything later is simulated, even if its result is already known.
+    # Results count only up to the chosen matchday (by default the last one where all 18 games are played).
+    # Anything later is simulated, even if its result is already known.
     done = games[games.in_matches].matchday.value_counts()
     complete = [md for md in range(1, 9) if done.get(md, 0) == 18]
     if as_of is None:
@@ -121,6 +122,7 @@ def simulate(conn, label=None, as_of=None, quiet=False, keep=False):
     idx = {t: i for i, t in enumerate(teams)}
     T = len(teams)
 
+    # One row per game and one column per club, with a 1 for the home club (H) or the away club (A).
     def incidence(df):
         H, A = np.zeros((len(df), T), int), np.zeros((len(df), T), int)
         H[np.arange(len(df)), df.home.map(idx)] = 1
@@ -183,24 +185,27 @@ def simulate(conn, label=None, as_of=None, quiet=False, keep=False):
     if quiet:
         return (out, extras) if keep else out
 
+    # Print the model and the odds table.
     b = fit.params
-    print(f"{label} after matchday {as_of}: {len(past)} games counted, {len(future)} simulated {N_SIMS:,} times")
-    print(f"goals model: home side x{np.exp(b['home']):.2f} goals, every 100 Elo points ahead x{np.exp(b['elo_diff']):.2f}")
-    show = out.assign(top8=(out.p_top8 * 100).round(1), top24=(out.p_top24 * 100).round(1),
-                      exp_pts=out.mean_points.round(1), avg_pos=out.avg_pos.round(1))
-    print(show[["club", "pts", "gd", "exp_pts", "avg_pos", "top8", "top24"]].to_string(index=False))
+    left = f"{len(future)} games left, played {N_SIMS:,} times" if len(future) else "all games played: replay test"
+    print(f"{label} after matchday {as_of} ({left})")
+    print(f"Goals model: playing at home x{np.exp(b['home']):.2f}, each 100 Elo points ahead x{np.exp(b['elo_diff']):.2f}")
+    show = pd.DataFrame({"club": out.club, "points": out.pts, "goal_diff": out.gd,
+                         "exp_points": out.mean_points.round(1), "avg_place": out.avg_pos.round(1),
+                         "top8_%": (out.p_top8 * 100).round(1), "top24_%": (out.p_top24 * 100).round(1)})
+    print(show.to_string(index=False))
+    print()
 
-    # Every simulated table has exactly 8 clubs in the top 8 and 24 in the top 24, so the odds must add up to that.
+    # Every simulated table has exactly 8 clubs in the top 8 and 24 in the top 24, so the chances must add up to that.
     ok = abs(out.p_top8.sum() - 8) < 1e-6 and abs(out.p_top24.sum() - 24) < 1e-6
-    print(f"\n{'PASS' if ok else 'FAIL'}  odds add up to 8 clubs in the top 8 ({out.p_top8.sum():.2f}) "
-          f"and 24 in the top 24 ({out.p_top24.sum():.2f})")
+    print(f"{'PASS' if ok else 'FAIL'}  Chances add up to 8 clubs in the top 8 and 24 in the top 24")
 
-    # With no games left, the odds must match what really happened.
+    # With no games left, the result must match what really happened.
     if len(future) == 0:
         top8, top24 = real_qualifiers(conn, int(season.season_id))
         sim8, sim24 = set(out[out.p_top8 == 1].team_id), set(out[out.p_top24 == 1].team_id)
         ok = sim8 == top8 and sim24 == top24
-        print(f"\n{'PASS' if ok else 'FAIL'}  replay matches the real top 8 ({len(top8)}) and top 24 ({len(top24)})")
+        print(f"{'PASS' if ok else 'FAIL'}  Replay gives the real top 8 and top 24")
     return (out, extras) if keep else out
 
 

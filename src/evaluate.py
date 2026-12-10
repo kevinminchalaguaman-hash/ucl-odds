@@ -1,9 +1,8 @@
-# Backtest: reruns the simulator after every matchday from 1 to 7 of the two finished league-phase seasons
-# and scores its odds against what really happened, next to two simple baselines:
-#   the 2/3 guess   every club gets 24/36 for the top 24 (and 8/36 for the top 8)
-#   current table   a club is in if it is in the top 24 (or top 8) of the table at that matchday
+# Backtest: reruns the simulator after matchdays 1 to 7 of the two finished league-phase seasons and scores
+# its odds against what really happened, next to two simple baselines:
+#   guess           every club gets 24/36 for the top 24 (and 8/36 for the top 8)
+#   current table   a club is "in" if it is in the top 24 (or top 8) of the table at that matchday
 # Saves every prediction and the scores in reports/, and draws the calibration and Brier-by-matchday charts.
-# Needs matplotlib:  pip install matplotlib
 
 import os
 import sys
@@ -17,15 +16,15 @@ import pandas as pd  # noqa: E402
 import psycopg2  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from simulate import DSN, MODEL, q, real_qualifiers, simulate  # noqa: E402
+from simulate import DSN, q, real_qualifiers, simulate  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORTS = ROOT / "reports"
 TEST_SEASONS = ["2024-25", "2025-26"]
 MATCHDAYS = range(1, 8)
 
-# A 0% or 100% that turns out wrong would make log loss infinite, so probabilities are kept inside
-# 0.1% to 99.9% for scoring. With 10,000 simulations that's about the smallest odds a run can show.
+# A 0% or 100% that turns out wrong would make log loss infinite, so chances are kept between 0.1% and 99.9%
+# for scoring. With 10,000 simulations that is about the smallest chance a run can show anyway.
 EPS = 0.001
 
 # Chart colours: model in blue, current table in orange, the 2/3 guess as a grey reference.
@@ -33,10 +32,12 @@ BLUE, ORANGE, GREY = "#257de0", "#f47230", "#9a9a9a"
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 
 
+# Brier score: the average squared gap between the chance given and what happened (0 or 1). Lower is better.
 def brier(p, y):
     return float(np.mean((p - y) ** 2))
 
 
+# Log loss: like Brier, but punishes confident wrong calls much harder. Lower is better.
 def log_loss(p, y):
     p = np.clip(p, EPS, 1 - EPS)
     return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
@@ -50,6 +51,7 @@ def table_places(conn, season_id, md):
     return dict(zip(t.team_id, t.place))
 
 
+# One row per club per matchday per season: the model's chances, the club's table place, and what happened.
 def run_backtest(conn):
     rows = []
     for label in TEST_SEASONS:
@@ -62,7 +64,6 @@ def run_backtest(conn):
                 rows.append(dict(season=label, matchday=md, club=r.club, p_top24=r.p_top24, p_top8=r.p_top8,
                                  table_place=place[r.team_id],
                                  made_top24=int(r.team_id in top24), made_top8=int(r.team_id in top8)))
-            print(f"  {label} after matchday {md}: done")
     return pd.DataFrame(rows)
 
 
@@ -84,6 +85,7 @@ def score(g):
     return pd.Series(out)
 
 
+# Light grid and no top or right border, for both charts.
 def style(ax):
     ax.grid(True, color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
@@ -94,8 +96,8 @@ def style(ax):
     ax.tick_params(colors=INK2, labelsize=9)
 
 
-# Calibration: predictions grouped into 10 bins by their probability; each dot is how often clubs in that
-# bin really made it. A well-calibrated model sits on the diagonal.
+# Calibration: predictions are grouped into 10 bins by their chance, and each dot shows how often clubs
+# in that bin really made it. A well-calibrated model sits on the diagonal.
 def calibration_chart(pred, path):
     fig, axes = plt.subplots(1, 2, figsize=(9, 4.2), dpi=150)
     for ax, (target, title) in zip(axes, [("top24", "Top 24"), ("top8", "Top 8")]):
@@ -114,7 +116,7 @@ def calibration_chart(pred, path):
         ax.set_ylabel("Share that really made it", color=INK2, fontsize=9)
         ax.set_title(title, color=INK, fontsize=10, loc="left")
         ax.legend(frameon=False, fontsize=8, loc="upper left", labelcolor=INK2, markerscale=0.5)
-    fig.suptitle("Calibration of the backtest odds, matchdays 1-7 of 2024-25 and 2025-26 (504 predictions per panel)",
+    fig.suptitle("Calibration of the backtest odds (matchdays 1-7, 2024-25 and 2025-26, 504 predictions per panel)",
                  color=INK, fontsize=10, x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(path)
@@ -147,7 +149,7 @@ def brier_chart(by_md, path):
 def main():
     REPORTS.mkdir(exist_ok=True)
     conn = psycopg2.connect(**DSN)
-    print(f"backtest of model '{MODEL}' on {', '.join(TEST_SEASONS)}, matchdays {MATCHDAYS.start}-{MATCHDAYS.stop - 1}")
+    print(f"Backtest: {' and '.join(TEST_SEASONS)}, odds after matchdays {MATCHDAYS.start} to {MATCHDAYS.stop - 1}")
     pred = run_backtest(conn)
     conn.close()
 
@@ -157,20 +159,30 @@ def main():
     by_md.round(4).to_csv(REPORTS / "backtest_by_matchday.csv")
     overall.round(4).to_csv(REPORTS / "backtest_overall.csv", header=["value"])
 
+    # Print the scores: Brier and log loss (lower is better) and the % of clubs called right at a 50% line.
     pd.set_option("display.width", 160)
-    cols = ["top24_brier_model", "top24_brier_table", "top24_brier_guess", "top24_right_model", "top24_right_table"]
-    print("\nTop 24 by matchday (Brier: lower is better; right: share of clubs called correctly at 50%)")
-    print(by_md[cols].round(3).to_string())
-    print("\nAll matchdays together:")
-    for target in ["top24", "top8"]:
-        print(f"  {target}: Brier model {overall[f'{target}_brier_model']:.3f}, table {overall[f'{target}_brier_table']:.3f}, "
-              f"guess {overall[f'{target}_brier_guess']:.3f} | log loss model {overall[f'{target}_logloss_model']:.3f}, "
-              f"guess {overall[f'{target}_logloss_guess']:.3f} | right: model {overall[f'{target}_right_model']:.1%}, "
-              f"table {overall[f'{target}_right_table']:.1%}")
+    names = {"brier_model": "Brier model", "brier_table": "Brier table", "brier_guess": "Brier guess",
+             "logloss_model": "log loss model", "logloss_guess": "log loss guess",
+             "right_model": "% right model", "right_table": "% right table"}
+
+    def tidy(df):
+        df = df.copy()
+        for c in ["right_model", "right_table"]:
+            if c in df:
+                df[c] = (100 * df[c]).round(1)
+        return df.rename(columns=names).round(3)
+
+    print(f"{len(pred)} predictions. Brier and log loss: lower is better.")
+    print("\nTop 24, after each matchday")
+    top24 = by_md[[f"top24_{k}" for k in ["brier_model", "brier_table", "brier_guess", "right_model", "right_table"]]]
+    print(tidy(top24.rename(columns=lambda c: c[6:])).to_string())
+    print("\nAll matchdays together")
+    both = pd.DataFrame({t.replace("top", "top "): {k: overall[f"{t}_{k}"] for k in names} for t in ["top24", "top8"]}).T
+    print(tidy(both).to_string())
 
     calibration_chart(pred, REPORTS / "calibration.png")
     brier_chart(by_md, REPORTS / "brier_by_matchday.png")
-    print(f"\nsaved {len(pred)} predictions and 2 charts in {REPORTS.relative_to(ROOT)}/")
+    print(f"\nSaved the predictions, scores and 2 charts in {REPORTS.relative_to(ROOT)}/")
 
 
 if __name__ == "__main__":
