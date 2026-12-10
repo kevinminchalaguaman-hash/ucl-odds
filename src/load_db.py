@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from parse_openfootball import load_all, season_start_year  # noqa: E402
 import team_resolution as tr  # noqa: E402
 
-DSN = dict(host=os.getenv("PGHOST", "localhost"), port=int(os.getenv("PGPORT", "5433")),
+DSN = dict(host=os.getenv("PGHOST", "localhost"), port=int(os.getenv("PGPORT", "5432")),
            user=os.getenv("PGUSER", "postgres"), dbname=os.getenv("PGDATABASE", "ucl"))
 
 

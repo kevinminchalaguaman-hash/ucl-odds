@@ -1,67 +1,103 @@
-# Champions League knockout-stage odds
+# Predicting Champions League Knockout-Stage Qualification Odds
 
-Estimate each club's probability of finishing in the top 24 of the 36-team league phase,
-updated after every matchday. Course project: data science + ML + SQL database.
+Kevin Minchala Guaman (kfm92) - CS 210 final project, individual.
 
-## Status (10 Dec 2026)
-- [x] Raw match files for 12 seasons (2014-15 to 2025-26) from openfootball (`data/raw/`)
-- [x] Parser for all three score formats (regular, extra time, penalties): `src/parse_openfootball.py`
-- [x] Club-name resolution, 126 spellings -> 100 clubs: `src/team_resolution.py`, `data/team_aliases_manual.csv`
-- [x] PostgreSQL schema with constraints, indexes, views: `sql/schema.sql`
-- [x] Loader and checks: `src/load_db.py`, `src/verify_load.py` (16 checks, all pass)
-- [x] Fixed: 2019-20 games played in August 2020 were dated August 2019; knockout dates now always fall in the season's second year
-- [x] 2026-27 from football-data.org: `src/fetch_football_data.py` (download) and `src/load_football_data.py` (load).
-      108 finished matches through matchday 6 go into `matches`; the 36 unplayed ones go into the new `fixtures` table.
-      29 clubs matched exactly, PAE AEK = AEK Athen (manual row), 6 new clubs.
-- [ ] ClubElo ratings: `src/fetch_clubelo.py` is written, but api.clubelo.com was down on 9 Dec 2026
-      (the website worked, the API timed out). Decision: build our own Elo from the match results and
-      use a Maher / Dixon-Coles attack-defense goals model. The script resumes if the API comes back.
-- [x] Our own Elo ratings: `src/elo.py` writes `elo_history` (rating before/after every match) and the
-      `team_elo_current` view. Settings tuned on 2014-15 to 2023-24 only: K=50, home 60, 90% carried over the
-      summer, new clubs start at 1400. Error 0.139 vs 0.190 with no ratings (tuning seasons); 0.177 vs 0.206
-      on the 2024-25 and 2025-26 league phases. Limitation: clubs with no CL history start at a default.
-- [~] EDA: first summary tables in `src/eda_summary.py`; notebook not finished
-- [ ] Future work (dropped for the deadline): attack/defense goals model (Maher / Dixon-Coles) and gradient
-      boosting, compared with the Elo goals model in the same backtest
-- [x] Monte Carlo simulator: `src/simulate.py` plays the remaining league-phase games 10,000 times with the Elo
-      goals model (Poisson: goals ~ Elo gap + home, fitted on earlier seasons only) and ranks every table by
-      UEFA's full tiebreak order (Art. 18). Saves P(top 8) and P(top 24) in the `odds` table.
-      Replay test PASS: with no games left it reproduces the real top 8 and top 24 of 2024-25 and 2025-26.
-      Backtest 2025-26 after matchday 6: Brier 0.151 for the top 24 (current table and 2/3 guess: 0.222).
-- [x] Backtest: `src/evaluate.py` reruns the simulator after matchdays 1-7 of 2024-25 and 2025-26 (504 predictions)
-      and scores it against what happened. Top 24: Brier 0.104 (current table 0.179, 2/3 guess 0.222), log loss
-      0.325 (guess 0.637), 85.1% called right (table 82.1%). Top 8: Brier 0.137 (table 0.214, guess 0.173).
-      Beats both baselines for the top 24 after every matchday. Charts in `reports/`: calibration.png and
-      brier_by_matchday.png. Finding: top-24 odds are well calibrated, but top-8 odds of ~95% came true only
-      64% of the time (big clubs that underperformed: Man City and Real Madrid 2024-25, PSG 2025-26).
-- [x] Update script: `src/update.py` runs download -> load -> Elo -> checks -> simulate in one command, stops at
-      the first failure, and prints the biggest changes in top-24 chances since the previous matchday.
-      Tested twice in a row without a rebuild: no duplicates. (Fix: the loader now clears this season's Elo rows
-      before replacing its matches, because elo_history points at them.)
-- [x] Fun extension, not backtested: `src/knockout.py` plays the knockout bracket (UEFA Art. 19 paths) in each of
-      the 10,000 simulated tables and gives each club's chance of reaching the Round of 16, QF, SF, final and
-      winning. Simplifications: fixed ratings, level ties decided by an Elo-weighted coin flip. As of matchday 6 of
-      2025-26 its top three were Arsenal 36%, PSG 21%, Bayern 14%; the real final was PSG v Arsenal.
+Since 2024-25 the Champions League starts with one 36-club table. The top 8 go straight to the Round of 16,
+9th to 24th play a knockout playoff, and 25th to 36th are out. This project gives every club its chance of
+finishing in the top 24 (and the top 8) after each matchday. It stores 13 seasons of results in PostgreSQL,
+builds its own Elo ratings, fits a Poisson goals model, and plays the rest of the season 10,000 times
+using UEFA's full tiebreak rules.
 
-## Run it
-    pip install pandas psycopg2-binary sqlalchemy statsmodels matplotlib
-    createdb ucl                      # PostgreSQL 14+; set PGHOST/PGPORT/PGUSER if not the defaults
-    python3 src/load_db.py            # parse, resolve names, create tables, load
-    python3 src/load_football_data.py # current season (run after load_db.py)
-    python3 src/elo.py                # our own Elo ratings (python3 src/elo.py tune to re-pick settings)
-    python3 src/verify_load.py        # every line should say PASS (16 checks)
-    python3 src/simulate.py           # this season's odds (python3 src/simulate.py 2024-25 8 = replay test)
-    python3 src/evaluate.py           # backtest on 2024-25 and 2025-26, charts in reports/
-    python3 src/knockout.py           # fun extension: chances of reaching each knockout round
-    python3 src/update.py             # after each matchday: all of the above for this season, one command
-    python3 src/eda_summary.py        # summary tables used in the interim report
+## Main results
+- Backtest on 2024-25 and 2025-26 (after matchdays 1-7, 504 predictions): top-24 Brier score 0.104,
+  against 0.179 for the current table and 0.222 for guessing 2/3 for every club. It beats both baselines
+  after every matchday.
+- Replay test: with no games left, the simulator reproduces the real top 8 and top 24 of both seasons.
+- 2026-27 after matchday 6: odds for all 36 clubs (`python src/simulate.py`), the biggest changes since
+  matchday 5, and a fun knockout extension with title chances (PSG 38.7%, Real Madrid 22.7%).
 
-## Facts the checks confirmed
-- 8th place finished on 16 points in both league-phase seasons.
-- 24th and 25th were tied on points in both (11 pts in 2024-25, 9 pts in 2025-26), so goal difference
-  decides who goes through. The model has to predict goals, not just results.
-- The standings view breaks ties by points, goal difference, goals scored, which already reproduces the real
-  9th-24th field. The simulator uses UEFA's full list: then away goals, wins, away wins, and the opponents'
-  combined points, goal difference and goals, then a random draw.
-- Baselines for the report: guessing every club qualifies is right 66.7% of the time (Brier 0.222, log loss 0.637).
-  Keeping the current table after matchday 6 was right for 34 of 36 clubs in 2024-25 but only 28 of 36 in 2025-26.
+## Requirements
+- Python 3.10 or newer (tested on 3.13)
+- PostgreSQL 14 or newer (tested on 16 and 19)
+- Python packages: `pip install -r requirements.txt`
+
+## Database setup (no credentials are stored in any file)
+1. Create an empty database called `ucl`, in pgAdmin (Databases > Create > Database) or with `createdb -U postgres ucl`.
+2. Tell the scripts how to connect, using your own password. These environment variables only last for the
+   terminal window they are set in.
+
+   Windows PowerShell:
+
+       $env:PGHOST="localhost"; $env:PGPORT="5432"; $env:PGUSER="postgres"; $env:PGPASSWORD="your-password"
+
+   Mac / Linux:
+
+       export PGHOST=localhost PGPORT=5432 PGUSER=postgres PGPASSWORD=your-password
+
+   Without these variables the scripts use localhost, port 5432, user `postgres` and database `ucl`.
+
+## How to run
+All data is included in `data/raw/`, so no API key is needed. From the project folder:
+
+    python src/load_db.py              # parse 12 seasons, resolve club names, create the tables, load
+    python src/load_football_data.py   # add 2026-27 (108 results + 36 fixtures) from the included download
+    python src/elo.py                  # build our own Elo ratings
+    python src/verify_load.py          # 16 data checks: every line should say PASS
+    python src/simulate.py 2024-25 8   # replay test: must end with 2 PASS lines
+    python src/simulate.py             # this season's odds after its last completed matchday
+    python src/evaluate.py             # backtest, scores and charts written to reports/
+    python src/knockout.py             # fun extension: chance of reaching each knockout round
+    python src/eda_summary.py          # summary tables used for the exploratory analysis
+
+Or run the whole pipeline in one command: `python src/update.py --no-download --rebuild`
+
+Representative SQL queries (joins, CTEs, window functions, FILTER, LATERAL) are in `sql/queries.sql`.
+Run them in pgAdmin's Query Tool or with `psql -d ucl -f sql/queries.sql`.
+
+### Getting newer results (optional)
+After a new matchday: get a free API key from football-data.org, set it with `$env:FOOTBALL_DATA_KEY="..."`,
+then run `python src/update.py`. It downloads, loads, rebuilds Elo, runs the checks, simulates, and prints how
+the odds moved since the previous matchday. It stops at the first step that fails.
+
+## Files
+| File | What it does |
+| --- | --- |
+| `sql/schema.sql` | Database design: 7 tables with keys and rules, 3 views, indexes (every block commented) |
+| `sql/queries.sql` | 9 representative queries |
+| `sql/schema_diagram.dot` | Source of `reports/schema_diagram.png` (Graphviz) |
+| `src/parse_openfootball.py` | Reads the openfootball text files into a pandas DataFrame (90-minute scores kept separate) |
+| `src/team_resolution.py` | Matches 126 club-name spellings to 100 clubs (normalising, manual list, checks) |
+| `src/load_db.py` | Rebuilds the tables and loads 12 seasons in one transaction |
+| `src/fetch_football_data.py` | Downloads this season from the football-data.org API (needs a key) |
+| `src/load_football_data.py` | Loads this season: results into `matches`, unplayed games into `fixtures` |
+| `src/fetch_clubelo.py` | Downloads ClubElo ratings (the API was unreachable in December 2026, so it is not used) |
+| `src/elo.py` | Our own Elo ratings into `elo_history`; `python src/elo.py tune` repeats the settings search |
+| `src/verify_load.py` | 16 checks on the loaded data |
+| `src/simulate.py` | Poisson goals model + Monte Carlo simulation, odds saved in the `odds` table |
+| `src/evaluate.py` | Backtest on 2024-25 and 2025-26 against two baselines; CSVs and charts in `reports/` |
+| `src/knockout.py` | Plays the knockout bracket in each simulated season (not backtested) |
+| `src/update.py` | Runs everything in order after a matchday |
+| `src/eda_summary.py` | Summary statistics for the exploratory analysis |
+| `data/raw/` | openfootball files 2014-15 to 2025-26, football-data.org download for 2026-27 |
+| `data/team_aliases_manual.csv` | 13 club-name merges decided by hand |
+| `reports/` | Backtest results, charts and the schema diagram |
+
+## Database
+`matches` holds every result (1,730 rows) and `fixtures` the games not played yet. Both point to `seasons`
+and `teams`. `team_aliases` keeps every spelling from every source (162) linked to one club. `elo_history` keeps
+each club's rating before and after every match (3,460 rows). `odds` keeps the simulator's output for every
+season, matchday and model, so odds from different matchdays can be compared. Views: `team_matches` (one row
+per club per match), `standings_by_matchday` (league table after every matchday, built with window functions),
+`team_elo_current` (each club's latest rating). Rules in the schema block impossible data, such as a club
+playing itself, negative goals, a match entered twice, or penalties without extra time.
+
+## Data sources
+- openfootball, Champions League results 2014-15 to 2025-26, github.com/openfootball/champions-league
+  (public domain, CC0)
+- football-data.org API v4, 2026-27 Champions League results and fixtures (free plan, downloaded 9 Dec 2026)
+- UEFA Champions League regulations 2026/27, Articles 18 (tiebreakers) and 19 (knockout bracket)
+- ClubElo (clubelo.com) was planned as a ratings source, but its API timed out from every network tried.
+
+## Use of AI
+Claude (Anthropic) helped write the code, explain it, and draft the reports. See the "Use of AI" section of
+the final report.
