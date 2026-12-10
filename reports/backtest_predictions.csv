@@ -1,0 +1,505 @@
+season,matchday,club,p_top24,p_top8,table_place,made_top24,made_top8
+2024-25,1,Real Madrid CF,1.0,0.9612,8,1,0
+2024-25,1,FC Bayern München,0.9997,0.9258,1,1,0
+2024-25,1,Manchester City FC,1.0,0.9338,17,1,0
+2024-25,1,Borussia Dortmund,0.9984,0.8366,6,1,0
+2024-25,1,Liverpool FC,0.9969,0.7762,7,1,1
+2024-25,1,FC Internazionale Milano,0.9888,0.6165,20,1,1
+2024-25,1,Club Atlético de Madrid,0.9838,0.5553,11,1,1
+2024-25,1,Sport Lisboa e Benfica,0.9522,0.3283,14,1,0
+2024-25,1,Paris Saint-Germain FC,0.948,0.2972,15,1,0
+2024-25,1,Arsenal FC,0.9399,0.3042,16,1,1
+2024-25,1,Juventus FC,0.8904,0.1939,9,1,0
+2024-25,1,Bayer 04 Leverkusen,0.8736,0.1675,3,1,1
+2024-25,1,Aston Villa FC,0.8631,0.1569,5,1,1
+2024-25,1,RB Leipzig,0.8416,0.1519,24,0,0
+2024-25,1,Sporting Clube de Portugal,0.8183,0.1289,10,1,0
+2024-25,1,FC Barcelona,0.7799,0.0908,23,1,1
+2024-25,1,AS Monaco FC,0.7687,0.091,12,1,0
+2024-25,1,AC Milan,0.7637,0.0699,28,1,0
+2024-25,1,Atalanta BC,0.7468,0.0769,18,1,0
+2024-25,1,AC Sparta Praha,0.7295,0.0697,4,0,0
+2024-25,1,Celtic FC,0.7206,0.0642,2,1,0
+2024-25,1,Stade Brestois 29,0.7082,0.0646,13,1,0
+2024-25,1,VfB Stuttgart,0.5416,0.0297,27,0,0
+2024-25,1,FK Shakhtar Donetsk,0.5298,0.0199,21,0,0
+2024-25,1,PSV,0.5137,0.0259,29,1,0
+2024-25,1,Girona FC,0.4559,0.0146,26,0,0
+2024-25,1,Bologna FC 1909,0.3539,0.0079,19,0,0
+2024-25,1,Lille OSC,0.354,0.0072,30,1,1
+2024-25,1,SK Sturm Graz,0.3487,0.0081,22,0,0
+2024-25,1,Club Brugge KV,0.344,0.0082,32,1,0
+2024-25,1,FC Red Bull Salzburg,0.259,0.0052,31,0,0
+2024-25,1,GNK Dinamo Zagreb,0.2675,0.0041,36,0,0
+2024-25,1,BSC Young Boys,0.2522,0.004,33,0,0
+2024-25,1,FK Crvena Zvezda,0.2016,0.002,25,0,0
+2024-25,1,ŠK Slovan Bratislava,0.1601,0.0009,34,0,0
+2024-25,1,Feyenoord Rotterdam,0.1059,0.001,35,1,0
+2024-25,2,Manchester City FC,0.9997,0.9437,8,1,0
+2024-25,2,Borussia Dortmund,0.9999,0.9076,1,1,0
+2024-25,2,Liverpool FC,0.9994,0.8024,5,1,1
+2024-25,2,Real Madrid CF,0.9982,0.676,17,1,0
+2024-25,2,FC Bayern München,0.9953,0.6708,15,1,0
+2024-25,2,FC Internazionale Milano,0.9957,0.6443,9,1,1
+2024-25,2,Sport Lisboa e Benfica,0.9943,0.5775,3,1,0
+2024-25,2,Arsenal FC,0.9933,0.5691,13,1,1
+2024-25,2,Aston Villa FC,0.9855,0.4325,6,1,1
+2024-25,2,Juventus FC,0.9829,0.352,7,1,0
+2024-25,2,Bayer 04 Leverkusen,0.9742,0.2656,4,1,1
+2024-25,2,Atalanta BC,0.9596,0.243,11,1,0
+2024-25,2,Stade Brestois 29,0.9506,0.2111,2,1,0
+2024-25,2,Club Atlético de Madrid,0.9388,0.21,23,1,1
+2024-25,2,Paris Saint-Germain FC,0.8985,0.1015,19,1,0
+2024-25,2,FC Barcelona,0.8742,0.1033,16,1,1
+2024-25,2,Sporting Clube de Portugal,0.8228,0.0698,12,1,0
+2024-25,2,Lille OSC,0.8099,0.057,18,1,1
+2024-25,2,AS Monaco FC,0.7224,0.0318,14,1,0
+2024-25,2,AC Sparta Praha,0.7009,0.0312,10,0,0
+2024-25,2,Celtic FC,0.6233,0.0226,20,1,0
+2024-25,2,RB Leipzig,0.6233,0.0186,29,0,0
+2024-25,2,AC Milan,0.6353,0.0106,32,1,0
+2024-25,2,Club Brugge KV,0.6044,0.018,21,1,0
+2024-25,2,PSV,0.5091,0.0102,25,1,0
+2024-25,2,VfB Stuttgart,0.4919,0.0106,24,0,0
+2024-25,2,Feyenoord Rotterdam,0.3482,0.0026,22,1,0
+2024-25,2,Bologna FC 1909,0.2508,0.002,26,0,0
+2024-25,2,GNK Dinamo Zagreb,0.239,0.0012,28,0,0
+2024-25,2,FK Shakhtar Donetsk,0.1963,0.0005,27,0,0
+2024-25,2,Girona FC,0.1896,0.0012,30,0,0
+2024-25,2,ŠK Slovan Bratislava,0.1667,0.0002,35,0,0
+2024-25,2,FK Crvena Zvezda,0.1663,0.0003,33,0,0
+2024-25,2,BSC Young Boys,0.1539,0.0009,36,0,0
+2024-25,2,SK Sturm Graz,0.132,0.0003,31,0,0
+2024-25,2,FC Red Bull Salzburg,0.0738,0.0,34,0,0
+2024-25,3,Manchester City FC,1.0,0.9665,3,1,0
+2024-25,3,Liverpool FC,0.9999,0.9109,2,1,1
+2024-25,3,Real Madrid CF,0.9999,0.8662,12,1,0
+2024-25,3,Borussia Dortmund,0.9992,0.8181,11,1,0
+2024-25,3,FC Internazionale Milano,0.9984,0.7331,7,1,1
+2024-25,3,Aston Villa FC,0.9985,0.6518,1,1,1
+2024-25,3,Arsenal FC,0.9962,0.5988,9,1,1
+2024-25,3,FC Barcelona,0.9902,0.4691,10,1,1
+2024-25,3,FC Bayern München,0.9722,0.3251,23,1,0
+2024-25,3,Bayer 04 Leverkusen,0.9816,0.2675,6,1,1
+2024-25,3,Lille OSC,0.972,0.278,15,1,1
+2024-25,3,Sporting Clube de Portugal,0.9574,0.2041,8,1,0
+2024-25,3,Sport Lisboa e Benfica,0.937,0.1673,13,1,0
+2024-25,3,Stade Brestois 29,0.9218,0.1341,5,1,0
+2024-25,3,Atalanta BC,0.887,0.088,17,1,0
+2024-25,3,AS Monaco FC,0.8898,0.1019,4,1,0
+2024-25,3,Juventus FC,0.8601,0.0917,14,1,0
+2024-25,3,VfB Stuttgart,0.8442,0.0901,18,0,0
+2024-25,3,Feyenoord Rotterdam,0.8198,0.0416,16,1,0
+2024-25,3,Paris Saint-Germain FC,0.7923,0.0533,19,1,0
+2024-25,3,AC Milan,0.7946,0.0262,25,1,0
+2024-25,3,Club Atlético de Madrid,0.7555,0.0404,27,1,1
+2024-25,3,Celtic FC,0.6669,0.0291,20,1,0
+2024-25,3,AC Sparta Praha,0.5685,0.0227,21,0,0
+2024-25,3,PSV,0.5436,0.0081,28,1,0
+2024-25,3,GNK Dinamo Zagreb,0.4939,0.009,22,0,0
+2024-25,3,RB Leipzig,0.3551,0.0025,31,0,0
+2024-25,3,Club Brugge KV,0.3161,0.0018,26,1,0
+2024-25,3,Girona FC,0.2993,0.0025,24,0,0
+2024-25,3,FK Shakhtar Donetsk,0.1317,0.0002,30,0,0
+2024-25,3,Bologna FC 1909,0.081,0.0001,29,0,0
+2024-25,3,BSC Young Boys,0.0838,0.0002,35,0,0
+2024-25,3,ŠK Slovan Bratislava,0.0349,0.0,36,0,0
+2024-25,3,FK Crvena Zvezda,0.0309,0.0,33,0,0
+2024-25,3,SK Sturm Graz,0.0201,0.0,32,0,0
+2024-25,3,FC Red Bull Salzburg,0.0066,0.0,34,0,0
+2024-25,4,Liverpool FC,1.0,0.9721,1,1,1
+2024-25,4,FC Internazionale Milano,1.0,0.9014,5,1,1
+2024-25,4,Borussia Dortmund,0.9998,0.8113,7,1,0
+2024-25,4,Manchester City FC,0.9996,0.7587,10,1,0
+2024-25,4,Sporting Clube de Portugal,0.9998,0.7328,2,1,0
+2024-25,4,FC Barcelona,0.9987,0.5392,6,1,1
+2024-25,4,FC Bayern München,0.9953,0.5084,17,1,0
+2024-25,4,AC Milan,0.9911,0.3462,20,1,0
+2024-25,4,Arsenal FC,0.9871,0.3389,12,1,1
+2024-25,4,Aston Villa FC,0.9937,0.3187,8,1,1
+2024-25,4,Stade Brestois 29,0.9976,0.2998,4,1,0
+2024-25,4,Atalanta BC,0.9927,0.2503,9,1,0
+2024-25,4,Real Madrid CF,0.9903,0.2559,18,1,0
+2024-25,4,AS Monaco FC,0.9965,0.2203,3,1,0
+2024-25,4,Lille OSC,0.9755,0.1671,14,1,1
+2024-25,4,Club Atlético de Madrid,0.9596,0.1514,23,1,1
+2024-25,4,Bayer 04 Leverkusen,0.9435,0.1177,13,1,1
+2024-25,4,Celtic FC,0.9238,0.1025,15,1,0
+2024-25,4,Juventus FC,0.896,0.0745,11,1,0
+2024-25,4,Sport Lisboa e Benfica,0.9006,0.0637,19,1,0
+2024-25,4,PSV,0.7743,0.0169,24,1,0
+2024-25,4,GNK Dinamo Zagreb,0.7687,0.0295,16,0,0
+2024-25,4,VfB Stuttgart,0.7056,0.012,27,0,0
+2024-25,4,Club Brugge KV,0.5504,0.0034,22,1,0
+2024-25,4,Paris Saint-Germain FC,0.4993,0.0044,25,1,0
+2024-25,4,Feyenoord Rotterdam,0.4014,0.0011,21,1,0
+2024-25,4,AC Sparta Praha,0.301,0.0012,26,0,0
+2024-25,4,FK Shakhtar Donetsk,0.1857,0.0005,28,0,0
+2024-25,4,Girona FC,0.087,0.0001,29,0,0
+2024-25,4,RB Leipzig,0.0698,0.0,32,0,0
+2024-25,4,FC Red Bull Salzburg,0.0544,0.0,30,0,0
+2024-25,4,BSC Young Boys,0.0209,0.0,34,0,0
+2024-25,4,SK Sturm Graz,0.0147,0.0,33,0,0
+2024-25,4,Bologna FC 1909,0.0119,0.0,31,0,0
+2024-25,4,FK Crvena Zvezda,0.0113,0.0,35,0,0
+2024-25,4,ŠK Slovan Bratislava,0.0024,0.0,36,0,0
+2024-25,5,Liverpool FC,1.0,0.9976,1,1,1
+2024-25,5,FC Internazionale Milano,1.0,0.9533,2,1,1
+2024-25,5,Borussia Dortmund,1.0,0.9371,4,1,0
+2024-25,5,Arsenal FC,1.0,0.7902,7,1,1
+2024-25,5,FC Barcelona,1.0,0.6658,3,1,1
+2024-25,5,FC Bayern München,1.0,0.653,13,1,0
+2024-25,5,AC Milan,0.9991,0.428,16,1,0
+2024-25,5,Atalanta BC,1.0,0.3949,5,1,0
+2024-25,5,Club Atlético de Madrid,0.9994,0.4166,15,1,1
+2024-25,5,Manchester City FC,0.9964,0.3231,17,1,0
+2024-25,5,Sporting Clube de Portugal,0.9997,0.3315,10,1,0
+2024-25,5,Lille OSC,0.9989,0.223,12,1,1
+2024-25,5,Aston Villa FC,0.9996,0.2392,9,1,1
+2024-25,5,Bayer 04 Leverkusen,0.9993,0.2079,6,1,1
+2024-25,5,Sport Lisboa e Benfica,0.9942,0.141,14,1,0
+2024-25,5,Stade Brestois 29,0.9982,0.1388,11,1,0
+2024-25,5,Real Madrid CF,0.9787,0.0177,24,1,0
+2024-25,5,AS Monaco FC,0.9962,0.0375,8,1,0
+2024-25,5,Celtic FC,0.9511,0.0398,20,1,0
+2024-25,5,Juventus FC,0.9219,0.0315,19,1,0
+2024-25,5,PSV,0.9306,0.0243,18,1,0
+2024-25,5,Feyenoord Rotterdam,0.7057,0.0043,21,1,0
+2024-25,5,Club Brugge KV,0.6441,0.0018,22,1,0
+2024-25,5,GNK Dinamo Zagreb,0.635,0.0021,23,0,0
+2024-25,5,Paris Saint-Germain FC,0.5057,0.0,25,1,0
+2024-25,5,VfB Stuttgart,0.3854,0.0,27,0,0
+2024-25,5,FK Shakhtar Donetsk,0.084,0.0,26,0,0
+2024-25,5,AC Sparta Praha,0.0782,0.0,28,0,0
+2024-25,5,FK Crvena Zvezda,0.0737,0.0,31,0,0
+2024-25,5,SK Sturm Graz,0.0435,0.0,29,0,0
+2024-25,5,RB Leipzig,0.044,0.0,34,0,0
+2024-25,5,FC Red Bull Salzburg,0.0207,0.0,32,0,0
+2024-25,5,Girona FC,0.0088,0.0,30,0,0
+2024-25,5,BSC Young Boys,0.0052,0.0,36,0,0
+2024-25,5,Bologna FC 1909,0.0024,0.0,33,0,0
+2024-25,5,ŠK Slovan Bratislava,0.0003,0.0,35,0,0
+2024-25,6,Liverpool FC,1.0,1.0,1,1,1
+2024-25,6,FC Barcelona,1.0,0.9392,2,1,1
+2024-25,6,Arsenal FC,1.0,0.9009,3,1,1
+2024-25,6,FC Internazionale Milano,1.0,0.8413,6,1,1
+2024-25,6,FC Bayern München,1.0,0.787,10,1,0
+2024-25,6,Borussia Dortmund,1.0,0.7563,9,1,0
+2024-25,6,Bayer 04 Leverkusen,1.0,0.543,4,1,1
+2024-25,6,Aston Villa FC,1.0,0.535,5,1,1
+2024-25,6,AC Milan,1.0,0.4615,12,1,0
+2024-25,6,Club Atlético de Madrid,1.0,0.437,11,1,1
+2024-25,6,Lille OSC,1.0,0.1796,8,1,1
+2024-25,6,Stade Brestois 29,1.0,0.2236,7,1,0
+2024-25,6,Atalanta BC,1.0,0.1197,13,1,0
+2024-25,6,Juventus FC,1.0,0.1849,14,1,0
+2024-25,6,Real Madrid CF,0.9987,0.0038,20,1,0
+2024-25,6,Sporting Clube de Portugal,0.9981,0.055,17,1,0
+2024-25,6,Manchester City FC,0.9534,0.0,22,1,0
+2024-25,6,Sport Lisboa e Benfica,0.9882,0.0171,15,1,0
+2024-25,6,Celtic FC,0.9554,0.0005,21,1,0
+2024-25,6,AS Monaco FC,0.973,0.0086,16,1,0
+2024-25,6,Club Brugge KV,0.8958,0.0016,19,1,0
+2024-25,6,Feyenoord Rotterdam,0.9143,0.0044,18,1,0
+2024-25,6,PSV,0.7299,0.0,23,1,0
+2024-25,6,Paris Saint-Germain FC,0.6828,0.0,25,1,0
+2024-25,6,VfB Stuttgart,0.5273,0.0,26,0,0
+2024-25,6,GNK Dinamo Zagreb,0.3355,0.0,24,0,0
+2024-25,6,FK Shakhtar Donetsk,0.0084,0.0,27,0,0
+2024-25,6,FK Crvena Zvezda,0.0307,0.0,31,0,0
+2024-25,6,SK Sturm Graz,0.0045,0.0,29,0,0
+2024-25,6,AC Sparta Praha,0.0035,0.0,28,0,0
+2024-25,6,Girona FC,0.0004,0.0,30,0,0
+2024-25,6,RB Leipzig,0.0,0.0,34,0,0
+2024-25,6,Bologna FC 1909,0.0001,0.0,33,0,0
+2024-25,6,FC Red Bull Salzburg,0.0,0.0,32,0,0
+2024-25,6,BSC Young Boys,0.0,0.0,36,0,0
+2024-25,6,ŠK Slovan Bratislava,0.0,0.0,35,0,0
+2024-25,7,Liverpool FC,1.0,1.0,1,1,1
+2024-25,7,FC Barcelona,1.0,1.0,2,1,1
+2024-25,7,Arsenal FC,1.0,1.0,3,1,1
+2024-25,7,FC Internazionale Milano,1.0,0.9873,4,1,1
+2024-25,7,Club Atlético de Madrid,1.0,0.8795,5,1,1
+2024-25,7,AC Milan,1.0,0.7429,6,1,0
+2024-25,7,Bayer 04 Leverkusen,1.0,0.7103,8,1,1
+2024-25,7,FC Bayern München,1.0,0.1229,15,1,0
+2024-25,7,Atalanta BC,1.0,0.2342,7,1,0
+2024-25,7,Aston Villa FC,1.0,0.4909,9,1,1
+2024-25,7,Borussia Dortmund,1.0,0.1465,14,1,0
+2024-25,7,Lille OSC,1.0,0.3533,12,1,1
+2024-25,7,Real Madrid CF,1.0,0.0367,16,1,0
+2024-25,7,Feyenoord Rotterdam,1.0,0.163,11,1,0
+2024-25,7,Juventus FC,1.0,0.0091,17,1,0
+2024-25,7,AS Monaco FC,1.0,0.0684,10,1,0
+2024-25,7,Stade Brestois 29,1.0,0.0544,13,1,0
+2024-25,7,Celtic FC,1.0,0.0006,18,1,0
+2024-25,7,Paris Saint-Germain FC,0.8816,0.0,22,1,0
+2024-25,7,Sporting Clube de Portugal,0.9249,0.0,23,1,0
+2024-25,7,PSV,0.9999,0.0,19,1,0
+2024-25,7,Sport Lisboa e Benfica,0.8302,0.0,21,1,0
+2024-25,7,Club Brugge KV,0.9341,0.0,20,1,0
+2024-25,7,Manchester City FC,0.693,0.0,25,1,0
+2024-25,7,VfB Stuttgart,0.585,0.0,24,0,0
+2024-25,7,GNK Dinamo Zagreb,0.1502,0.0,26,0,0
+2024-25,7,FK Shakhtar Donetsk,0.0011,0.0,27,0,0
+2024-25,7,Bologna FC 1909,0.0,0.0,28,0,0
+2024-25,7,RB Leipzig,0.0,0.0,30,0,0
+2024-25,7,AC Sparta Praha,0.0,0.0,29,0,0
+2024-25,7,FK Crvena Zvezda,0.0,0.0,32,0,0
+2024-25,7,SK Sturm Graz,0.0,0.0,33,0,0
+2024-25,7,Girona FC,0.0,0.0,31,0,0
+2024-25,7,FC Red Bull Salzburg,0.0,0.0,34,0,0
+2024-25,7,BSC Young Boys,0.0,0.0,36,0,0
+2024-25,7,ŠK Slovan Bratislava,0.0,0.0,35,0,0
+2025-26,1,Paris Saint-Germain FC,0.9991,0.8555,2,1,0
+2025-26,1,Arsenal FC,0.9986,0.8138,7,1,1
+2025-26,1,Liverpool FC,0.9963,0.7929,11,1,1
+2025-26,1,FC Barcelona,0.9952,0.7475,12,1,1
+2025-26,1,Real Madrid CF,0.9945,0.741,13,1,0
+2025-26,1,FC Internazionale Milano,0.9932,0.6795,9,1,0
+2025-26,1,FC Bayern München,0.9881,0.6115,6,1,1
+2025-26,1,Manchester City FC,0.9851,0.5972,8,1,1
+2025-26,1,Borussia Dortmund,0.9466,0.3653,15,1,0
+2025-26,1,Tottenham Hotspur FC,0.8979,0.2379,14,1,1
+2025-26,1,Club Atlético de Madrid,0.8835,0.2073,23,1,0
+2025-26,1,Chelsea FC,0.8307,0.1659,28,1,1
+2025-26,1,SSC Napoli,0.7837,0.1299,31,0,0
+2025-26,1,Juventus FC,0.7805,0.123,16,1,0
+2025-26,1,Royale Union Saint-Gilloise,0.7876,0.1114,5,0,0
+2025-26,1,Club Brugge KV,0.7816,0.1166,3,1,0
+2025-26,1,Qarabağ Ağdam FK,0.7793,0.1176,10,1,0
+2025-26,1,Sporting Clube de Portugal,0.7458,0.0942,4,1,1
+2025-26,1,AFC Ajax,0.7113,0.0801,32,0,0
+2025-26,1,Villarreal CF,0.6651,0.064,27,0,0
+2025-26,1,Atalanta BC,0.6595,0.0685,36,1,0
+2025-26,1,Bayer 04 Leverkusen,0.6657,0.0617,19,1,0
+2025-26,1,Eintracht Frankfurt,0.6616,0.0582,1,0,0
+2025-26,1,Paphos FC,0.4869,0.0263,21,0,0
+2025-26,1,FC København,0.4795,0.0244,18,0,0
+2025-26,1,Sport Lisboa e Benfica,0.4539,0.0216,24,1,0
+2025-26,1,Athletic Club,0.4353,0.0183,30,0,0
+2025-26,1,FK Bodø/Glimt,0.4101,0.0167,20,1,0
+2025-26,1,Olympique de Marseille,0.3686,0.0121,26,0,0
+2025-26,1,Newcastle United FC,0.3741,0.0092,25,1,0
+2025-26,1,AS Monaco FC,0.3227,0.0098,33,1,0
+2025-26,1,PSV,0.3242,0.0097,29,0,0
+2025-26,1,SK Slavia Praha,0.2339,0.0042,17,0,0
+2025-26,1,PAE Olympiakos SFP,0.2297,0.003,22,1,0
+2025-26,1,Galatasaray SK,0.1863,0.0022,35,1,0
+2025-26,1,FK Kairat,0.1643,0.002,34,0,0
+2025-26,2,Paris Saint-Germain FC,0.9999,0.9537,3,1,0
+2025-26,2,Real Madrid CF,0.9998,0.8828,2,1,0
+2025-26,2,Arsenal FC,0.9998,0.8467,5,1,1
+2025-26,2,FC Bayern München,0.999,0.8065,1,1,1
+2025-26,2,FC Internazionale Milano,0.9988,0.7587,4,1,0
+2025-26,2,FC Barcelona,0.99,0.5904,17,1,1
+2025-26,2,Borussia Dortmund,0.9854,0.5189,7,1,0
+2025-26,2,Manchester City FC,0.9733,0.3984,8,1,1
+2025-26,2,Liverpool FC,0.9698,0.361,16,1,1
+2025-26,2,Club Atlético de Madrid,0.9669,0.3418,10,1,0
+2025-26,2,Qarabağ Ağdam FK,0.9567,0.2761,6,1,0
+2025-26,2,Chelsea FC,0.93,0.2473,18,1,1
+2025-26,2,SSC Napoli,0.9145,0.2241,19,0,0
+2025-26,2,Tottenham Hotspur FC,0.9005,0.1592,9,1,1
+2025-26,2,Atalanta BC,0.8645,0.1557,21,1,0
+2025-26,2,Juventus FC,0.8291,0.103,23,1,0
+2025-26,2,Newcastle United FC,0.7781,0.0691,11,1,0
+2025-26,2,Olympique de Marseille,0.7659,0.0801,12,0,0
+2025-26,2,Villarreal CF,0.6572,0.0355,26,0,0
+2025-26,2,Club Brugge KV,0.6461,0.036,13,1,0
+2025-26,2,Sporting Clube de Portugal,0.6243,0.0287,14,1,1
+2025-26,2,Galatasaray SK,0.6174,0.0269,22,1,0
+2025-26,2,Bayer 04 Leverkusen,0.5831,0.026,25,1,0
+2025-26,2,Eintracht Frankfurt,0.5106,0.0191,15,0,0
+2025-26,2,AS Monaco FC,0.3769,0.0074,30,1,0
+2025-26,2,FK Bodø/Glimt,0.3786,0.0065,24,1,0
+2025-26,2,Royale Union Saint-Gilloise,0.359,0.0059,20,0,0
+2025-26,2,AFC Ajax,0.3707,0.0059,35,0,0
+2025-26,2,Paphos FC,0.3531,0.0066,32,0,0
+2025-26,2,Sport Lisboa e Benfica,0.3197,0.006,33,1,0
+2025-26,2,PSV,0.2951,0.0054,28,0,0
+2025-26,2,FC København,0.2692,0.004,27,0,0
+2025-26,2,Athletic Club,0.2759,0.0027,34,0,0
+2025-26,2,PAE Olympiakos SFP,0.2308,0.002,29,1,0
+2025-26,2,SK Slavia Praha,0.1974,0.0016,31,0,0
+2025-26,2,FK Kairat,0.1129,0.0003,36,0,0
+2025-26,3,Paris Saint-Germain FC,1.0,0.9804,1,1,0
+2025-26,3,Arsenal FC,1.0,0.9409,4,1,1
+2025-26,3,Real Madrid CF,1.0,0.9138,5,1,0
+2025-26,3,FC Internazionale Milano,1.0,0.8266,3,1,0
+2025-26,3,FC Bayern München,1.0,0.8408,2,1,1
+2025-26,3,FC Barcelona,0.9989,0.6723,9,1,1
+2025-26,3,Borussia Dortmund,0.999,0.6528,6,1,0
+2025-26,3,Manchester City FC,0.9988,0.6018,7,1,1
+2025-26,3,Liverpool FC,0.9975,0.493,10,1,1
+2025-26,3,Chelsea FC,0.9912,0.3896,11,1,1
+2025-26,3,Newcastle United FC,0.9429,0.1278,8,1,0
+2025-26,3,Club Atlético de Madrid,0.9318,0.1015,19,1,0
+2025-26,3,Qarabağ Ağdam FK,0.9126,0.075,13,1,0
+2025-26,3,Tottenham Hotspur FC,0.9128,0.073,15,1,1
+2025-26,3,Galatasaray SK,0.8845,0.0698,14,1,0
+2025-26,3,Juventus FC,0.8289,0.0372,25,1,0
+2025-26,3,Sporting Clube de Portugal,0.8522,0.0393,12,1,1
+2025-26,3,Atalanta BC,0.8108,0.0543,17,1,0
+2025-26,3,SSC Napoli,0.7934,0.0385,23,0,0
+2025-26,3,PSV,0.7021,0.0248,16,0,0
+2025-26,3,Olympique de Marseille,0.6292,0.0166,18,0,0
+2025-26,3,Athletic Club,0.5507,0.0069,21,0,0
+2025-26,3,Club Brugge KV,0.5478,0.0062,20,1,0
+2025-26,3,Villarreal CF,0.4791,0.002,31,0,0
+2025-26,3,Bayer 04 Leverkusen,0.4683,0.0051,30,1,0
+2025-26,3,Eintracht Frankfurt,0.3943,0.0024,22,0,0
+2025-26,3,AS Monaco FC,0.3938,0.0016,27,1,0
+2025-26,3,Paphos FC,0.3602,0.0016,29,0,0
+2025-26,3,AFC Ajax,0.301,0.0003,36,0,0
+2025-26,3,Royale Union Saint-Gilloise,0.2758,0.0011,24,0,0
+2025-26,3,SK Slavia Praha,0.2449,0.0008,28,0,0
+2025-26,3,FC København,0.2029,0.0005,32,0,0
+2025-26,3,FK Bodø/Glimt,0.1869,0.0009,26,1,0
+2025-26,3,Sport Lisboa e Benfica,0.1733,0.0004,35,1,0
+2025-26,3,PAE Olympiakos SFP,0.1671,0.0004,33,1,0
+2025-26,3,FK Kairat,0.0673,0.0,34,0,0
+2025-26,4,FC Bayern München,1.0,0.9817,1,1,1
+2025-26,4,Arsenal FC,1.0,0.969,2,1,1
+2025-26,4,Paris Saint-Germain FC,1.0,0.8867,5,1,0
+2025-26,4,Manchester City FC,1.0,0.8558,4,1,1
+2025-26,4,FC Internazionale Milano,1.0,0.8124,3,1,0
+2025-26,4,Real Madrid CF,1.0,0.7894,7,1,0
+2025-26,4,Liverpool FC,0.9999,0.7282,8,1,1
+2025-26,4,FC Barcelona,0.9987,0.4938,11,1,1
+2025-26,4,Borussia Dortmund,0.9967,0.3235,14,1,0
+2025-26,4,Newcastle United FC,0.9991,0.255,6,1,0
+2025-26,4,Chelsea FC,0.99,0.2207,12,1,1
+2025-26,4,Galatasaray SK,0.9966,0.1785,9,1,0
+2025-26,4,Tottenham Hotspur FC,0.9921,0.1575,10,1,1
+2025-26,4,Atalanta BC,0.9682,0.1351,16,1,0
+2025-26,4,Club Atlético de Madrid,0.9777,0.1046,17,1,0
+2025-26,4,Qarabağ Ağdam FK,0.9506,0.0507,15,1,0
+2025-26,4,Sporting Clube de Portugal,0.8992,0.0195,13,1,1
+2025-26,4,Juventus FC,0.7915,0.0046,26,1,0
+2025-26,4,Bayer 04 Leverkusen,0.7748,0.0085,21,1,0
+2025-26,4,SSC Napoli,0.7316,0.0071,24,0,0
+2025-26,4,AS Monaco FC,0.6859,0.0052,19,1,0
+2025-26,4,Paphos FC,0.6837,0.004,20,0,0
+2025-26,4,Club Brugge KV,0.6502,0.0025,22,1,0
+2025-26,4,PSV,0.6011,0.0037,18,0,0
+2025-26,4,Eintracht Frankfurt,0.4186,0.0009,23,0,0
+2025-26,4,Olympique de Marseille,0.3713,0.0011,25,0,0
+2025-26,4,Athletic Club,0.3577,0.0003,27,0,0
+2025-26,4,Villarreal CF,0.2629,0.0,32,0,0
+2025-26,4,Royale Union Saint-Gilloise,0.1834,0.0,28,0,0
+2025-26,4,PAE Olympiakos SFP,0.1863,0.0,31,1,0
+2025-26,4,SK Slavia Praha,0.1716,0.0,30,0,0
+2025-26,4,FC København,0.1005,0.0,33,0,0
+2025-26,4,AFC Ajax,0.0882,0.0,36,0,0
+2025-26,4,FK Kairat,0.0631,0.0,34,0,0
+2025-26,4,Sport Lisboa e Benfica,0.0621,0.0,35,1,0
+2025-26,4,FK Bodø/Glimt,0.0467,0.0,29,1,0
+2025-26,5,Arsenal FC,1.0,0.9998,1,1,1
+2025-26,5,Paris Saint-Germain FC,1.0,0.9638,2,1,0
+2025-26,5,FC Bayern München,1.0,0.9474,3,1,1
+2025-26,5,Real Madrid CF,1.0,0.9048,5,1,0
+2025-26,5,FC Internazionale Milano,1.0,0.6699,4,1,0
+2025-26,5,Borussia Dortmund,1.0,0.6134,6,1,0
+2025-26,5,Chelsea FC,1.0,0.5695,7,1,1
+2025-26,5,Manchester City FC,1.0,0.5069,9,1,1
+2025-26,5,Club Atlético de Madrid,0.9998,0.3547,12,1,0
+2025-26,5,Atalanta BC,0.9992,0.3558,10,1,0
+2025-26,5,Liverpool FC,0.9962,0.2286,13,1,1
+2025-26,5,FC Barcelona,0.9917,0.2637,18,1,1
+2025-26,5,Bayer 04 Leverkusen,0.9828,0.1736,17,1,0
+2025-26,5,Tottenham Hotspur FC,0.9814,0.1266,16,1,1
+2025-26,5,Sporting Clube de Portugal,0.9994,0.0882,8,1,1
+2025-26,5,PSV,0.963,0.0771,15,0,0
+2025-26,5,Newcastle United FC,0.9902,0.0533,11,1,0
+2025-26,5,Juventus FC,0.9072,0.0192,22,1,0
+2025-26,5,Galatasaray SK,0.9543,0.0374,14,1,0
+2025-26,5,Qarabağ Ağdam FK,0.9081,0.0169,19,1,0
+2025-26,5,SSC Napoli,0.8482,0.0209,20,0,0
+2025-26,5,Olympique de Marseille,0.6904,0.0055,21,0,0
+2025-26,5,AS Monaco FC,0.6303,0.0017,23,1,0
+2025-26,5,Paphos FC,0.5392,0.001,24,0,0
+2025-26,5,Royale Union Saint-Gilloise,0.4552,0.0003,25,0,0
+2025-26,5,Club Brugge KV,0.3149,0.0,26,1,0
+2025-26,5,Athletic Club,0.1653,0.0,27,0,0
+2025-26,5,FC København,0.1518,0.0,28,0,0
+2025-26,5,Eintracht Frankfurt,0.1269,0.0,29,0,0
+2025-26,5,Sport Lisboa e Benfica,0.14,0.0,30,1,0
+2025-26,5,Villarreal CF,0.0791,0.0,34,0,0
+2025-26,5,SK Slavia Praha,0.0872,0.0,31,0,0
+2025-26,5,PAE Olympiakos SFP,0.0837,0.0,33,1,0
+2025-26,5,FK Kairat,0.0026,0.0,35,0,0
+2025-26,5,FK Bodø/Glimt,0.0038,0.0,32,1,0
+2025-26,5,AFC Ajax,0.0081,0.0,36,0,0
+2025-26,6,Arsenal FC,1.0,1.0,1,1,1
+2025-26,6,FC Bayern München,1.0,0.9933,2,1,1
+2025-26,6,Paris Saint-Germain FC,1.0,0.9263,3,1,0
+2025-26,6,Manchester City FC,1.0,0.9021,4,1,1
+2025-26,6,Atalanta BC,1.0,0.7211,5,1,0
+2025-26,6,Club Atlético de Madrid,1.0,0.6921,8,1,0
+2025-26,6,Liverpool FC,1.0,0.6529,9,1,1
+2025-26,6,Real Madrid CF,1.0,0.6411,7,1,0
+2025-26,6,FC Internazionale Milano,1.0,0.2976,6,1,0
+2025-26,6,FC Barcelona,1.0,0.3085,15,1,1
+2025-26,6,Chelsea FC,1.0,0.2903,13,1,1
+2025-26,6,Borussia Dortmund,1.0,0.2385,10,1,0
+2025-26,6,Tottenham Hotspur FC,1.0,0.2218,11,1,1
+2025-26,6,Bayer 04 Leverkusen,0.9904,0.01,20,1,0
+2025-26,6,Newcastle United FC,1.0,0.0334,12,1,0
+2025-26,6,Juventus FC,0.9908,0.0187,17,1,0
+2025-26,6,Sporting Clube de Portugal,1.0,0.0338,14,1,1
+2025-26,6,Olympique de Marseille,0.9819,0.0134,16,0,0
+2025-26,6,AS Monaco FC,0.9365,0.0034,19,1,0
+2025-26,6,PSV,0.8818,0.0004,21,0,0
+2025-26,6,Galatasaray SK,0.9131,0.0013,18,1,0
+2025-26,6,SSC Napoli,0.6061,0.0,23,0,0
+2025-26,6,Qarabağ Ağdam FK,0.577,0.0,22,1,0
+2025-26,6,FC København,0.4987,0.0,24,0,0
+2025-26,6,Sport Lisboa e Benfica,0.4026,0.0,25,1,0
+2025-26,6,Paphos FC,0.3684,0.0,26,0,0
+2025-26,6,Athletic Club,0.2161,0.0,28,0,0
+2025-26,6,Club Brugge KV,0.1911,0.0,30,1,0
+2025-26,6,PAE Olympiakos SFP,0.1673,0.0,29,1,0
+2025-26,6,Royale Union Saint-Gilloise,0.1048,0.0,27,0,0
+2025-26,6,Eintracht Frankfurt,0.0898,0.0,31,0,0
+2025-26,6,AFC Ajax,0.0506,0.0,34,0,0
+2025-26,6,SK Slavia Praha,0.0279,0.0,33,0,0
+2025-26,6,FK Bodø/Glimt,0.0047,0.0,32,1,0
+2025-26,6,Villarreal CF,0.0004,0.0,35,0,0
+2025-26,6,FK Kairat,0.0,0.0,36,0,0
+2025-26,7,Arsenal FC,1.0,1.0,1,1,1
+2025-26,7,FC Bayern München,1.0,1.0,2,1,1
+2025-26,7,Liverpool FC,1.0,0.9246,4,1,1
+2025-26,7,Real Madrid CF,1.0,0.8786,3,1,0
+2025-26,7,Tottenham Hotspur FC,1.0,0.6519,5,1,1
+2025-26,7,Paris Saint-Germain FC,1.0,0.7025,6,1,0
+2025-26,7,FC Barcelona,1.0,0.7005,9,1,1
+2025-26,7,Club Atlético de Madrid,1.0,0.5206,12,1,0
+2025-26,7,Manchester City FC,1.0,0.4897,11,1,1
+2025-26,7,Chelsea FC,1.0,0.4726,8,1,1
+2025-26,7,Atalanta BC,1.0,0.1692,13,1,0
+2025-26,7,Sporting Clube de Portugal,1.0,0.2554,10,1,1
+2025-26,7,Newcastle United FC,1.0,0.1438,7,1,0
+2025-26,7,Juventus FC,1.0,0.0413,15,1,0
+2025-26,7,FC Internazionale Milano,1.0,0.0431,14,1,0
+2025-26,7,Borussia Dortmund,1.0,0.0062,16,1,0
+2025-26,7,Bayer 04 Leverkusen,0.9544,0.0,20,1,0
+2025-26,7,Galatasaray SK,0.9996,0.0,17,1,0
+2025-26,7,Olympique de Marseille,0.9435,0.0,19,0,0
+2025-26,7,Qarabağ Ağdam FK,0.9961,0.0,18,1,0
+2025-26,7,AS Monaco FC,0.7407,0.0,21,1,0
+2025-26,7,Athletic Club,0.6218,0.0,23,0,0
+2025-26,7,PSV,0.4876,0.0,22,0,0
+2025-26,7,PAE Olympiakos SFP,0.4781,0.0,24,1,0
+2025-26,7,Club Brugge KV,0.4727,0.0,27,1,0
+2025-26,7,SSC Napoli,0.4101,0.0,25,0,0
+2025-26,7,FC København,0.1707,0.0,26,0,0
+2025-26,7,Paphos FC,0.3097,0.0,30,0,0
+2025-26,7,AFC Ajax,0.1258,0.0,32,0,0
+2025-26,7,Sport Lisboa e Benfica,0.1497,0.0,29,1,0
+2025-26,7,FK Bodø/Glimt,0.0826,0.0,28,1,0
+2025-26,7,Royale Union Saint-Gilloise,0.0569,0.0,31,0,0
+2025-26,7,Eintracht Frankfurt,0.0,0.0,33,0,0
+2025-26,7,SK Slavia Praha,0.0,0.0,34,0,0
+2025-26,7,Villarreal CF,0.0,0.0,35,0,0
+2025-26,7,FK Kairat,0.0,0.0,36,0,0

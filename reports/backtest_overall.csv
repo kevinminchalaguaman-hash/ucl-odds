@@ -1,0 +1,15 @@
+,value
+top24_brier_model,0.1038
+top24_brier_table,0.1786
+top24_brier_guess,0.2222
+top24_logloss_model,0.325
+top24_logloss_guess,0.6365
+top24_right_model,0.8512
+top24_right_table,0.8214
+top8_brier_model,0.1374
+top8_brier_table,0.2143
+top8_brier_guess,0.1728
+top8_logloss_model,0.4154
+top8_logloss_guess,0.5297
+top8_right_model,0.8016
+top8_right_table,0.7857
