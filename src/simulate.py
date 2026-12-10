@@ -86,10 +86,22 @@ def table_stats(hg, ag, H, A):
                 wins=home_win @ H + away_win @ A, away_wins=away_win @ A)
 
 
-def main():
-    conn = psycopg2.connect(**DSN)
+# The clubs that really finished in the top 8 and the top 24, read from who played which knockout round:
+# Round of 16 clubs that skipped the playoff were the top 8, and the playoff clubs were 9th to 24th.
+def real_qualifiers(conn, season_id):
+    real = q(conn, """SELECT DISTINCT t.team_id, m.stage FROM matches m
+                      JOIN LATERAL (VALUES (m.home_team_id), (m.away_team_id)) t(team_id) ON TRUE
+                      WHERE m.season_id = %(s)s AND m.stage IN ('knockout_playoff', 'round_of_16')""", s=season_id)
+    playoff = set(real[real.stage == "knockout_playoff"].team_id)
+    top8 = set(real[real.stage == "round_of_16"].team_id) - playoff
+    return top8, top8 | playoff
+
+
+# Runs one simulation and saves its odds. label=None means the latest season; as_of=None means its last
+# completed matchday. Returns one row per club. quiet=True skips the printout (used by evaluate.py).
+def simulate(conn, label=None, as_of=None, quiet=False):
     seasons = q(conn, "SELECT season_id, label, start_year FROM seasons WHERE format = 'league_phase' ORDER BY start_year")
-    label = sys.argv[1] if len(sys.argv) > 1 else seasons.label.iloc[-1]
+    label = label or seasons.label.iloc[-1]
     season = seasons[seasons.label == label].iloc[0]
     games = league_games(conn, int(season.season_id))
 
@@ -97,7 +109,8 @@ def main():
     # where every game has been played; anything later is simulated, even if its result is already known.
     done = games[games.in_matches].matchday.value_counts()
     complete = [md for md in range(1, 9) if done.get(md, 0) == 18]
-    as_of = int(sys.argv[2]) if len(sys.argv) > 2 else (max(complete) if complete else 0)
+    if as_of is None:
+        as_of = max(complete) if complete else 0
     if as_of < 1:
         raise SystemExit("Needs at least one completed matchday.")
     played = games.in_matches & (games.matchday <= as_of)
@@ -164,6 +177,8 @@ def main():
                    [(int(season.season_id), as_of, MODEL, int(r.team_id), float(r.p_top8), float(r.p_top24),
                      float(r.mean_points), N_SIMS) for r in out.itertuples()])
     conn.commit()
+    if quiet:
+        return out
 
     b = fit.params
     print(f"{label} after matchday {as_of}: {len(past)} games counted, {len(future)} simulated {N_SIMS:,} times")
@@ -177,18 +192,20 @@ def main():
     print(f"\n{'PASS' if ok else 'FAIL'}  odds add up to 8 clubs in the top 8 ({out.p_top8.sum():.2f}) "
           f"and 24 in the top 24 ({out.p_top24.sum():.2f})")
 
-    # With no games left, the odds must match what really happened: the Round of 16 clubs that skipped the
-    # playoff were the top 8, and the playoff clubs were 9th to 24th.
+    # With no games left, the odds must match what really happened.
     if len(future) == 0:
-        real = q(conn, """SELECT DISTINCT t.team_id, m.stage FROM matches m
-                          JOIN LATERAL (VALUES (m.home_team_id), (m.away_team_id)) t(team_id) ON TRUE
-                          WHERE m.season_id = %(s)s AND m.stage IN ('knockout_playoff', 'round_of_16')""",
-                 s=int(season.season_id))
-        playoff = set(real[real.stage == "knockout_playoff"].team_id)
-        top8 = set(real[real.stage == "round_of_16"].team_id) - playoff
+        top8, top24 = real_qualifiers(conn, int(season.season_id))
         sim8, sim24 = set(out[out.p_top8 == 1].team_id), set(out[out.p_top24 == 1].team_id)
-        ok = sim8 == top8 and sim24 == top8 | playoff
-        print(f"\n{'PASS' if ok else 'FAIL'}  replay matches the real top 8 ({len(top8)}) and top 24 ({len(top8 | playoff)})")
+        ok = sim8 == top8 and sim24 == top24
+        print(f"\n{'PASS' if ok else 'FAIL'}  replay matches the real top 8 ({len(top8)}) and top 24 ({len(top24)})")
+    return out
+
+
+def main():
+    conn = psycopg2.connect(**DSN)
+    label = sys.argv[1] if len(sys.argv) > 1 else None
+    as_of = int(sys.argv[2]) if len(sys.argv) > 2 else None
+    simulate(conn, label, as_of)
     conn.close()
 
 
