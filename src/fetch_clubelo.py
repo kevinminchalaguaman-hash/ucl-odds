@@ -45,7 +45,7 @@ def season_dates():
 def fetch(day):
     req = urllib.request.Request(f"{API}/{day}", headers={"User-Agent": "ucl-odds student project"})
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        with urllib.request.urlopen(req, timeout=20) as resp:
             raw = resp.read()
     except (urllib.error.URLError, TimeoutError) as e:
         print(f"  {day}: download failed ({e})")
@@ -70,9 +70,17 @@ def main():
     print(f"{len(wanted)} dates needed, {len(wanted) - len(todo)} already downloaded, {len(todo)} to fetch")
 
     # One request per date, one second apart, to be polite to a free service.
-    failed = 0
+    # Three failures in a row means the site can't be reached right now, so the script stops instead of
+    # waiting on every remaining date.
+    failed, in_a_row = 0, 0
     for i, day in enumerate(todo, start=1):
-        failed += not fetch(day)
+        ok = fetch(day)
+        failed += not ok
+        in_a_row = 0 if ok else in_a_row + 1
+        if in_a_row == 3:
+            print("\nStopped: 3 downloads in a row failed, so ClubElo can't be reached from this network right now.")
+            print(f"Test it in your browser: {API}/{day}")
+            break
         if i % 20 == 0 or i == len(todo):
             print(f"  {i}/{len(todo)} done")
         time.sleep(1)

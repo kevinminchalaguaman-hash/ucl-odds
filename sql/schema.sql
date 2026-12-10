@@ -10,7 +10,6 @@ DROP VIEW  IF EXISTS team_elo_current CASCADE;
 DROP VIEW  IF EXISTS standings_by_matchday CASCADE;
 DROP VIEW  IF EXISTS team_matches CASCADE;
 DROP TABLE IF EXISTS odds, elo_history, fixtures, matches, team_aliases, teams, seasons CASCADE;
-
 -- One row per season. format says whether it used the old group stage or the new league phase.
 CREATE TABLE seasons (
     season_id   SERIAL PRIMARY KEY,
@@ -142,6 +141,7 @@ SELECT team_id, match_date AS as_of, elo_after AS elo
 FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY team_id ORDER BY match_date DESC, match_id DESC) AS rn
       FROM elo_history) latest
 WHERE rn = 1;
+
 
 -- The simulator's output: each club's chance of finishing in the top 8 and the top 24, kept for every
 -- season, matchday and model it was run for, so the odds after different matchdays can be compared.
