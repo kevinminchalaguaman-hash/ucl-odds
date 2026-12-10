@@ -99,7 +99,8 @@ def real_qualifiers(conn, season_id):
 
 # Runs one simulation and saves its odds. label=None means the latest season; as_of=None means its last
 # completed matchday. Returns one row per club. quiet=True skips the printout (used by evaluate.py).
-def simulate(conn, label=None, as_of=None, quiet=False):
+# keep=True also returns the simulated tables and the model, for knockout.py.
+def simulate(conn, label=None, as_of=None, quiet=False, keep=False):
     seasons = q(conn, "SELECT season_id, label, start_year FROM seasons WHERE format = 'league_phase' ORDER BY start_year")
     label = label or seasons.label.iloc[-1]
     season = seasons[seasons.label == label].iloc[0]
@@ -177,8 +178,10 @@ def simulate(conn, label=None, as_of=None, quiet=False):
                    [(int(season.season_id), as_of, MODEL, int(r.team_id), float(r.p_top8), float(r.p_top24),
                      float(r.mean_points), N_SIMS) for r in out.itertuples()])
     conn.commit()
+    extras = dict(order=order, teams=teams, fit=fit, rng=rng, label=label, as_of=as_of,
+                  elo=np.array([elo.get(t, SETTINGS["NEW_START"]) for t in teams]))
     if quiet:
-        return out
+        return (out, extras) if keep else out
 
     b = fit.params
     print(f"{label} after matchday {as_of}: {len(past)} games counted, {len(future)} simulated {N_SIMS:,} times")
@@ -198,7 +201,7 @@ def simulate(conn, label=None, as_of=None, quiet=False):
         sim8, sim24 = set(out[out.p_top8 == 1].team_id), set(out[out.p_top24 == 1].team_id)
         ok = sim8 == top8 and sim24 == top24
         print(f"\n{'PASS' if ok else 'FAIL'}  replay matches the real top 8 ({len(top8)}) and top 24 ({len(top24)})")
-    return out
+    return (out, extras) if keep else out
 
 
 def main():

@@ -106,7 +106,10 @@ def main():
         report[how].append(f"{cc} {t['name']}")
 
     # Reloading replaces this season's football-data.org rows, so running it after every matchday
-    # never creates duplicates.
+    # never creates duplicates. Their Elo rows go first, because elo_history points at these matches
+    # (elo.py rebuilds all ratings afterwards anyway).
+    cur.execute("""DELETE FROM elo_history WHERE match_id IN
+                   (SELECT match_id FROM matches WHERE season_id = %s AND source = %s)""", (season_id, SOURCE))
     cur.execute("DELETE FROM matches WHERE season_id = %s AND source = %s", (season_id, SOURCE))
     cur.execute("DELETE FROM fixtures WHERE season_id = %s AND source = %s", (season_id, SOURCE))
 
