@@ -17,9 +17,6 @@ import statsmodels.api as sm
 import statsmodels.formula.api as smf
 from psycopg2.extras import execute_values
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from elo import SETTINGS  # noqa: E402
-
 warnings.filterwarnings("ignore", message="pandas only supports SQLAlchemy")
 
 DSN = dict(host=os.getenv("PGHOST", "localhost"), port=int(os.getenv("PGPORT", "5432")),
@@ -110,11 +107,8 @@ def simulate(conn, label=None, as_of=None, quiet=False, keep=False):
     # Results count only up to the chosen matchday (by default the last one where all 18 games are played).
     # Anything later is simulated, even if its result is already known.
     done = games[games.in_matches].matchday.value_counts()
-    complete = [md for md in range(1, 9) if done.get(md, 0) == 18]
     if as_of is None:
-        as_of = max(complete) if complete else 0
-    if as_of < 1:
-        raise SystemExit("Needs at least one completed matchday.")
+        as_of = max(md for md in range(1, 9) if done.get(md, 0) == 18)
     played = games.in_matches & (games.matchday <= as_of)
     past, future = games[played], games[~played]
 
@@ -130,11 +124,11 @@ def simulate(conn, label=None, as_of=None, quiet=False, keep=False):
         return H, A
 
     # Expected goals for every remaining game, from each club's rating after the last counted game.
+    # Every club has played by then, so every club has a rating.
     fit = fit_goal_model(conn, int(season.start_year))
-    cutoff = past.match_date.max()
-    elo = ratings_on(conn, cutoff)
-    eh = future.home.map(lambda t: elo.get(t, SETTINGS["NEW_START"])).to_numpy(float)
-    ea = future.away.map(lambda t: elo.get(t, SETTINGS["NEW_START"])).to_numpy(float)
+    elo = ratings_on(conn, past.match_date.max())
+    eh = future.home.map(elo).to_numpy(float)
+    ea = future.away.map(elo).to_numpy(float)
     lam_h = fit.predict(pd.DataFrame({"elo_diff": (eh - ea) / 100, "home": 1})).to_numpy()
     lam_a = fit.predict(pd.DataFrame({"elo_diff": (ea - eh) / 100, "home": 0})).to_numpy()
 
@@ -176,25 +170,26 @@ def simulate(conn, label=None, as_of=None, quiet=False, keep=False):
     cur.execute("DELETE FROM odds WHERE season_id = %s AND as_of_matchday = %s AND model = %s",
                 (int(season.season_id), as_of, MODEL))
     execute_values(cur, """INSERT INTO odds (season_id, as_of_matchday, model, team_id, p_top8, p_top24,
-                           mean_points, n_sims) VALUES %s""",
+                           mean_points) VALUES %s""",
                    [(int(season.season_id), as_of, MODEL, int(r.team_id), float(r.p_top8), float(r.p_top24),
-                     float(r.mean_points), N_SIMS) for r in out.itertuples()])
+                     float(r.mean_points)) for r in out.itertuples()])
     conn.commit()
     extras = dict(order=order, teams=teams, fit=fit, rng=rng, label=label, as_of=as_of,
-                  elo=np.array([elo.get(t, SETTINGS["NEW_START"]) for t in teams]))
+                  elo=np.array([elo[t] for t in teams]))
     if quiet:
         return (out, extras) if keep else out
 
-    # Print the model and the odds table.
+    # Print the model and the odds table. A replay has no games left, so its table is all 0% and 100%.
     b = fit.params
-    left = f"{len(future)} games left, played {N_SIMS:,} times" if len(future) else "all games played: replay test"
-    print(f"{label} after matchday {as_of} ({left})")
-    print(f"Goals model: playing at home x{np.exp(b['home']):.2f}, each 100 Elo points ahead x{np.exp(b['elo_diff']):.2f}")
-    show = pd.DataFrame({"club": out.club, "points": out.pts, "goal_diff": out.gd,
-                         "exp_points": out.mean_points.round(1), "avg_place": out.avg_pos.round(1),
-                         "top8_%": (out.p_top8 * 100).round(1), "top24_%": (out.p_top24 * 100).round(1)})
-    print(show.to_string(index=False))
-    print()
+    if len(future):
+        print(f"{label} after matchday {as_of}: {len(future)} games left, simulated {N_SIMS:,} times")
+        print(f"Goals model: home side x{np.exp(b['home']):.2f} goals, each 100 Elo points ahead x{np.exp(b['elo_diff']):.2f}")
+        show = pd.DataFrame({"club": out.club, "points": out.pts, "goal_diff": out.gd,
+                             "exp_points": out.mean_points.round(1),
+                             "top8_%": (out.p_top8 * 100).round(1), "top24_%": (out.p_top24 * 100).round(1)})
+        print(show.sort_values("exp_points", ascending=False).to_string(index=False))
+    else:
+        print(f"{label} replay: all {len(games)} games played")
 
     # Every simulated table has exactly 8 clubs in the top 8 and 24 in the top 24, so the chances must add up to that.
     ok = abs(out.p_top8.sum() - 8) < 1e-6 and abs(out.p_top24.sum() - 24) < 1e-6

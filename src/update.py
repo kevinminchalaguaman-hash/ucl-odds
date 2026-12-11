@@ -29,16 +29,15 @@ def step(name, *args):
 def movers(conn, as_of):
     m = q(conn, """
         SELECT t.name AS club,
-               round((100 * prev.p_top24)::numeric, 1) AS "top24 before", round((100 * now.p_top24)::numeric, 1) AS "top24 now",
-               round((100 * (now.p_top24 - prev.p_top24))::numeric, 1) AS "change",
-               round((100 * (now.p_top8 - prev.p_top8))::numeric, 1) AS "top8 change"
+               round((100 * prev.p_top24)::numeric, 1) AS before, round((100 * now.p_top24)::numeric, 1) AS now,
+               round((100 * (now.p_top24 - prev.p_top24))::numeric, 1) AS change
         FROM odds now
         JOIN odds prev ON prev.season_id = now.season_id AND prev.team_id = now.team_id
                       AND prev.model = now.model AND prev.as_of_matchday = now.as_of_matchday - 1
         JOIN teams t ON t.team_id = now.team_id
         WHERE now.season_id = (SELECT season_id FROM seasons ORDER BY start_year DESC LIMIT 1) AND now.model = %(m)s AND now.as_of_matchday = %(a)s
-        ORDER BY abs(now.p_top24 - prev.p_top24) DESC LIMIT 10""", m=MODEL, a=as_of)
-    print(f"\nBiggest changes in top-24 chance (%) from matchday {as_of - 1} to {as_of}")
+        ORDER BY abs(now.p_top24 - prev.p_top24) DESC LIMIT 5""", m=MODEL, a=as_of)
+    print(f"\nBiggest changes in top-24 chance (%), matchday {as_of - 1} to {as_of}")
     print(m.to_string(index=False))
 
 
@@ -60,12 +59,11 @@ def main():
 
     # The previous matchday's odds are needed for the comparison, so they are made again here.
     # They only use games up to that matchday and ratings from that date, so nothing later leaks in.
-    if as_of > 1:
-        label = q(conn, "SELECT label FROM seasons ORDER BY start_year DESC LIMIT 1").label[0]
-        simulate(conn, label, as_of - 1, quiet=True)
-        movers(conn, as_of)
+    label = q(conn, "SELECT label FROM seasons ORDER BY start_year DESC LIMIT 1").label[0]
+    simulate(conn, label, as_of - 1, quiet=True)
+    movers(conn, as_of)
     conn.close()
-    print(f"\nDone: odds after matchday {as_of} saved for {len(out)} clubs.")
+    print(f"\nDone: odds after matchday {as_of} saved for all {len(out)} clubs.")
 
 
 if __name__ == "__main__":

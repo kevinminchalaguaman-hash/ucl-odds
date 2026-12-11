@@ -1,9 +1,6 @@
--- This schema builds the PostgreSQL database for my Champions League project. It drops and rebuilds
--- 7 tables (seasons, teams, team_aliases, matches, fixtures, elo_history, odds) with rules that block bad
--- data, like a club playing itself, and 3 views: each club's result in every match, the league table after
--- every matchday, and each club's latest Elo rating.
--- I designed it after cleaning the openfootball files with pandas, so each problem found there
--- (different club spellings, extra-time scores, missing kickoff times) became a table, column or rule here.
+-- Builds my Champions League database: 7 tables, with rules that block bad data, and 3 views.
+-- Each problem I found while cleaning the openfootball files (different club spellings, extra-time scores,
+-- missing kickoff times) became a table, column or rule here.
 
 -- Remove the old views and tables first, so the whole database can be rebuilt from scratch.
 DROP VIEW  IF EXISTS team_elo_current CASCADE;
@@ -45,7 +42,6 @@ CREATE TABLE matches (
     stage           TEXT NOT NULL CHECK (stage IN
                       ('group', 'league_phase', 'knockout_playoff',
                        'round_of_16', 'quarterfinal', 'semifinal', 'final')),
-    stage_detail    TEXT,
     matchday        INT  CHECK (matchday BETWEEN 1 AND 8),
     match_date      DATE NOT NULL,
     kickoff         TIME,
@@ -63,7 +59,6 @@ CREATE TABLE matches (
     home_pens       INT,
     away_pens       INT,
     source          TEXT NOT NULL DEFAULT 'openfootball',
-    loaded_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
     CHECK (home_team_id <> away_team_id),
     CHECK (NOT penalties OR extra_time),
     CHECK (penalties = (home_pens IS NOT NULL AND away_pens IS NOT NULL)),
@@ -153,8 +148,6 @@ CREATE TABLE odds (
     p_top8          REAL NOT NULL CHECK (p_top8 BETWEEN 0 AND 1),
     p_top24         REAL NOT NULL CHECK (p_top24 BETWEEN 0 AND 1),
     mean_points     REAL NOT NULL,
-    n_sims          INT  NOT NULL,
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (season_id, as_of_matchday, model, team_id),
     CHECK (p_top8 <= p_top24)
 );

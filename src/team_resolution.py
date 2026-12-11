@@ -5,7 +5,6 @@
 #   4. Check the result: a season's file uses one spelling per club, so two spellings that appear
 #      in the same season are two different clubs and must never be merged.
 
-import difflib
 import re
 import unicodedata
 from pathlib import Path
@@ -40,11 +39,9 @@ def spellings(matches: pd.DataFrame) -> pd.DataFrame:
 # Gives every spelling a club key. The manual list can point a spelling at a club in another country,
 # for example AS Monaco is FRA in older files and MCO in newer ones.
 # Each club is named by its most recent spelling.
-def build_clusters(sp: pd.DataFrame, manual: pd.DataFrame | None = None) -> pd.DataFrame:
+def build_clusters(sp: pd.DataFrame, manual: pd.DataFrame) -> pd.DataFrame:
     sp = sp.copy()
-    override = {}
-    if manual is not None and len(manual):
-        override = {(r.cc, r.raw): (r.merge_into_cc, r.merge_into) for r in manual.itertuples()}
+    override = {(r.cc, r.raw): (r.merge_into_cc, r.merge_into) for r in manual.itertuples()}
     clusters = []
     for cc, raw in zip(sp.cc, sp.raw):
         tcc, traw = override.get((cc, raw), (cc, raw))
@@ -71,27 +68,6 @@ def violations(sp: pd.DataFrame):
     return bad
 
 
-# Possible missed merges to check by hand: similar spellings from one country that never share a season.
-# This is how the entries in the manual list were found.
-def candidate_pairs(sp: pd.DataFrame, min_ratio: float = 0.45):
-    out = []
-    for cc, grp in sp.groupby("cc"):
-        rows = list(grp.itertuples())
-        for i in range(len(rows)):
-            for j in range(i + 1, len(rows)):
-                a, b = rows[i], rows[j]
-                if a.cluster == b.cluster or set(a.season) & set(b.season):
-                    continue
-                ratio = difflib.SequenceMatcher(None, normalise(a.raw), normalise(b.raw)).ratio()
-                ta, tb = set(normalise(a.raw).split()), set(normalise(b.raw).split())
-                shared_tok = any(len(t) >= 4 for t in ta & tb)
-                if ratio >= min_ratio or shared_tok:
-                    out.append((cc, a.raw, a.first_season, b.raw, b.first_season, round(ratio, 2)))
-    return out
-
-
 # Reads the manual list of merges (lines starting with # are skipped).
 def load_manual(path: Path) -> pd.DataFrame:
-    if path.exists():
-        return pd.read_csv(path, comment="#")
-    return pd.DataFrame(columns=["cc", "raw", "merge_into"])
+    return pd.read_csv(path, comment="#")

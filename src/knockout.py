@@ -101,23 +101,21 @@ def main():
         finalists.append(s)
     count("Winner", final(*finalists))
 
-    # Save all 36 clubs, then print the top 16 by title chance.
+    # Save all 36 clubs, then print the top 8 by title chance.
     clubs = league.set_index("team_id").loc[x["teams"]]
     out = pd.DataFrame({"club": clubs.club.to_numpy(), "top24": clubs.p_top24.to_numpy()})
     for r in reached:
         out[r] = reached[r] / N
     out = out.sort_values(["Winner", "Final", "SF"], ascending=False)
-    (ROOT / "reports").mkdir(exist_ok=True)
     csv = f"reports/knockout_{x['label']}_md{x['as_of']}.csv"
     out.to_csv(ROOT / csv, index=False)
 
-    show = out.copy()
-    for c in ["top24", "R16", "QF", "SF", "Final", "Winner"]:
+    show = out.drop(columns="top24")
+    for c in ["R16", "QF", "SF", "Final", "Winner"]:
         show[c] = (show[c] * 100).round(1)
-    print(f"{x['label']} after matchday {x['as_of']}: chance (%) of reaching each round ({N:,} simulated seasons)")
-    print(f"Top 16 by title chance. All 36 clubs are in {csv}")
-    print(show.head(16).to_string(index=False))
-    print()
+    print(f"{x['label']} after matchday {x['as_of']}: chance (%) of reaching each round, top 8 by title chance "
+          f"(all 36 in {csv})")
+    print(show.head(8).to_string(index=False))
 
     # Each round has a fixed number of places, so the chances must add up to it.
     sums = {r: out[r].sum() for r in reached}

@@ -1,7 +1,6 @@
--- 9 example queries on the Champions League odds database.
--- Run them in pgAdmin (right-click the ucl database > Query Tool), with psql -d ucl -f sql/queries.sql,
--- or in step 10 of run_on_codebench.ipynb. Build the database first (see README); query 9 also needs
--- the backtest from python src/evaluate.py.
+-- 9 queries on the Champions League database. Build the database first (see README); query 9 also needs
+-- the backtest from src/evaluate.py. Run them in pgAdmin's Query Tool, with psql -d ucl -f sql/queries.sql,
+-- or in the notebook.
 
 
 -- 1. The league table after matchday 6 of this season (joins through the standings view).

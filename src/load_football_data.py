@@ -16,46 +16,16 @@ import team_resolution as tr  # noqa: E402
 
 FD_DIR = ROOT / "data" / "raw" / "football_data"
 SOURCE = "football-data.org"
-SEASON = int(sys.argv[1]) if len(sys.argv) > 1 else 2026
+SEASON = 2026
 
 DSN = dict(host=os.getenv("PGHOST", "localhost"), port=int(os.getenv("PGPORT", "5432")),
            user=os.getenv("PGUSER", "postgres"), dbname=os.getenv("PGDATABASE", "ucl"))
 
-# football-data.org uses ISO country codes and openfootball uses FIFA codes. Only the ones that differ are listed.
-COUNTRY = {"DEU": "GER", "NLD": "NED", "GRC": "GRE", "CHE": "SUI", "HRV": "CRO",
-           "DNK": "DEN", "PRT": "POR", "BGR": "BUL"}
-
-# football-data.org stage names and the names our database uses.
-STAGE = {"LEAGUE_STAGE": "league_phase", "PLAYOFFS": "knockout_playoff", "LAST_16": "round_of_16",
-         "QUARTER_FINALS": "quarterfinal", "SEMI_FINALS": "semifinal", "FINAL": "final"}
+# football-data.org uses ISO country codes and openfootball uses FIFA codes. These are the ones that differ.
+COUNTRY = {"DEU": "GER", "NLD": "NED", "GRC": "GRE"}
 
 
-# Reads one side of a score, whichever spelling the API uses ("home" or "homeTeam").
-def side(part, which):
-    if not part:
-        return None
-    return part.get(which, part.get(f"{which}Team"))
-
-
-# Turns the API's score into our columns. regularTime only exists for games that went to extra time;
-# otherwise fullTime is the 90-minute score.
-def scores(m):
-    s = m["score"]
-    reg = s.get("regularTime") or s["fullTime"]
-    out = dict(h90=side(reg, "home"), a90=side(reg, "away"),
-               hht=side(s.get("halfTime"), "home"), aht=side(s.get("halfTime"), "away"),
-               et=False, haet=None, aaet=None, pens=False, hpen=None, apen=None)
-    if s.get("duration") in ("EXTRA_TIME", "PENALTY_SHOOTOUT"):
-        extra = s.get("extraTime") or {}
-        out.update(et=True, haet=out["h90"] + (side(extra, "home") or 0),
-                   aaet=out["a90"] + (side(extra, "away") or 0))
-    if s.get("duration") == "PENALTY_SHOOTOUT":
-        out.update(pens=True, hpen=side(s["penalties"], "home"), apen=side(s["penalties"], "away"))
-    return out
-
-
-# Finds the club's team_id, trying in order: the manual list, the exact same spelling,
-# then the same simplified name in the same country. If nothing matches, the club is new.
+# Finds the club's team_id: through the manual list, or by the exact same spelling. If neither matches, the club is new.
 def resolve(cur, cc, name, manual):
     is_manual = (cc, name) in manual
     cc, name = manual.get((cc, name), (cc, name))
@@ -63,13 +33,6 @@ def resolve(cur, cc, name, manual):
     row = cur.fetchone()
     if row:
         return row[0], "manual" if is_manual else "exact"
-    cur.execute("SELECT alias, team_id FROM team_aliases WHERE country = %s", (cc,))
-    key = tr.normalise(name)
-    hits = {tid for alias, tid in cur.fetchall() if tr.normalise(alias) == key}
-    if len(hits) > 1:
-        raise SystemExit(f"{cc} {name} matches more than one club. Add a row for it to team_aliases_manual.csv.")
-    if hits:
-        return hits.pop(), "simplified"
     return None, "new"
 
 
@@ -80,7 +43,6 @@ def main():
     manual = {(r.cc, r.raw): (r.merge_into_cc, r.merge_into) for r in manual_df.itertuples()}
 
     conn = psycopg2.connect(**DSN)
-    conn.autocommit = False
     cur = conn.cursor()
 
     # The season row, added only if it isn't there yet.
@@ -91,7 +53,7 @@ def main():
     season_id = cur.fetchone()[0]
 
     # Match every club to a team_id (adding new clubs) and save each spelling.
-    team_id, report = {}, {"exact": [], "manual": [], "simplified": [], "new": []}
+    team_id, report = {}, {"exact": [], "manual": [], "new": []}
     for t in teams:
         cc = COUNTRY.get(t["area"]["code"], t["area"]["code"])
         tid, how = resolve(cur, cc, t["name"], manual)
@@ -101,7 +63,7 @@ def main():
         cur.execute("""INSERT INTO team_aliases (alias, country, source, team_id) VALUES (%s, %s, %s, %s)
                        ON CONFLICT DO NOTHING""", (t["name"], cc, SOURCE, tid))
         team_id[t["id"]] = tid
-        report[how].append(f"{cc} {t['name']}")
+        report[how].append(t["name"])
 
     # Remove this season's old rows first, so reloading after every matchday never makes duplicates.
     # The Elo rows go first because they point at these matches (elo.py rebuilds them anyway).
@@ -110,45 +72,32 @@ def main():
     cur.execute("DELETE FROM matches WHERE season_id = %s AND source = %s", (season_id, SOURCE))
     cur.execute("DELETE FROM fixtures WHERE season_id = %s AND source = %s", (season_id, SOURCE))
 
-    # Finished games go into matches; scheduled games with both clubs known go into fixtures.
-    played = scheduled = skipped = 0
+    # Every game is in the league phase and finished in 90 minutes. Finished games go into matches,
+    # the rest into fixtures.
+    played = scheduled = 0
     for m in matches:
-        stage = STAGE.get(m["stage"])
-        home, away = m["homeTeam"].get("id"), m["awayTeam"].get("id")
-        if stage is None or home not in team_id or away not in team_id:
-            skipped += 1
-            continue
+        home, away = team_id[m["homeTeam"]["id"]], team_id[m["awayTeam"]["id"]]
         day = m["utcDate"][:10]
         if m["status"] == "FINISHED":
-            s = scores(m)
+            ft, ht = m["score"]["fullTime"], m["score"]["halfTime"]
             cur.execute("""INSERT INTO matches
                 (season_id, stage, matchday, match_date, home_team_id, away_team_id,
-                 home_goals_90, away_goals_90, home_goals_ht, away_goals_ht,
-                 extra_time, home_goals_aet, away_goals_aet, penalties, home_pens, away_pens, source)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
-                (season_id, stage, m.get("matchday"), day, team_id[home], team_id[away],
-                 s["h90"], s["a90"], s["hht"], s["aht"], s["et"], s["haet"], s["aaet"],
-                 s["pens"], s["hpen"], s["apen"], SOURCE))
+                 home_goals_90, away_goals_90, home_goals_ht, away_goals_ht, source)
+                VALUES (%s, 'league_phase', %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                (season_id, m["matchday"], day, home, away, ft["home"], ft["away"], ht["home"], ht["away"], SOURCE))
             played += 1
-        elif m["status"] in ("SCHEDULED", "TIMED", "POSTPONED"):
-            cur.execute("""INSERT INTO fixtures
-                (season_id, stage, matchday, match_date, home_team_id, away_team_id, source)
-                VALUES (%s, %s, %s, %s, %s, %s, %s)""",
-                (season_id, stage, m.get("matchday"), day, team_id[home], team_id[away], SOURCE))
-            scheduled += 1
         else:
-            skipped += 1
+            cur.execute("""INSERT INTO fixtures (season_id, stage, matchday, match_date, home_team_id, away_team_id, source)
+                VALUES (%s, 'league_phase', %s, %s, %s, %s, %s)""", (season_id, m["matchday"], day, home, away, SOURCE))
+            scheduled += 1
     conn.commit()
 
     # Show what was loaded and how each club was matched.
-    print(f"{label} loaded: {played} finished games, {scheduled} games still to play")
-    if skipped:
-        print(f"  {skipped} games skipped (other stages, or a club not known yet)")
-    print(f"Clubs: {len(report['exact'])} exact name, {len(report['manual'])} manual list, "
-          f"{len(report['simplified'])} simplified name, {len(report['new'])} new")
-    for how in ["manual", "simplified", "new"]:
-        for name in report[how]:
-            print(f"  {how}: {name}")
+    print(f"Loaded {label}: {played} games played, {scheduled} still to play")
+    print(f"Clubs: {len(report['exact'])} matched by name, {len(report['manual'])} by the manual list "
+          f"({', '.join(report['manual'])}), {len(report['new'])} new")
+    if report["new"]:
+        print("New clubs: " + ", ".join(report["new"]))
     conn.close()
 
 

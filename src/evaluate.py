@@ -147,9 +147,7 @@ def brier_chart(by_md, path):
 
 
 def main():
-    REPORTS.mkdir(exist_ok=True)
     conn = psycopg2.connect(**DSN)
-    print(f"Backtest: {' and '.join(TEST_SEASONS)}, odds after matchdays {MATCHDAYS.start} to {MATCHDAYS.stop - 1}")
     pred = run_backtest(conn)
     conn.close()
 
@@ -168,21 +166,21 @@ def main():
     def tidy(df):
         df = df.copy()
         for c in ["right_model", "right_table"]:
-            if c in df:
-                df[c] = (100 * df[c]).round(1)
+            df[c] = (100 * df[c]).round(1)
         return df.rename(columns=names).round(3)
 
-    print(f"{len(pred)} predictions. Brier and log loss: lower is better.")
-    print("\nTop 24, after each matchday")
-    top24 = by_md[[f"top24_{k}" for k in ["brier_model", "brier_table", "brier_guess", "right_model", "right_table"]]]
-    print(tidy(top24.rename(columns=lambda c: c[6:])).to_string())
+    print(f"Backtest: {len(pred)} predictions ({' and '.join(TEST_SEASONS)}, after matchdays "
+          f"{MATCHDAYS.start} to {MATCHDAYS.stop - 1}). Lower Brier and log loss are better.")
+    print("\nTop-24 Brier score after each matchday")
+    top24 = by_md[["top24_brier_model", "top24_brier_table", "top24_brier_guess"]]
+    print(top24.rename(columns=lambda c: names[c[6:]]).round(3).to_string())
     print("\nAll matchdays together")
     both = pd.DataFrame({t.replace("top", "top "): {k: overall[f"{t}_{k}"] for k in names} for t in ["top24", "top8"]}).T
     print(tidy(both).to_string())
 
     calibration_chart(pred, REPORTS / "calibration.png")
     brier_chart(by_md, REPORTS / "brier_by_matchday.png")
-    print(f"\nSaved the predictions, scores and 2 charts in {REPORTS.relative_to(ROOT)}/")
+    print(f"\nSaved to {REPORTS.relative_to(ROOT)}/: predictions, scores and 2 charts")
 
 
 if __name__ == "__main__":

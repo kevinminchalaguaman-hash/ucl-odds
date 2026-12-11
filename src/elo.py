@@ -90,21 +90,20 @@ def tune(matches):
                     err = ((h.expected - h.actual) ** 2).mean()
                     results.append((err, K, HOME, CARRY, NEW_START))
     results.sort()
-    print("Error of the 5 best settings (lower is better)")
-    for row in results[:5]:
-        print(f"  {row[0]:.4f}  K={row[1]} HOME={row[2]} CARRY={row[3]} NEW_START={row[4]}")
-    print(f"  worst setting: {results[-1][0]:.4f}")
+    err, K, HOME, CARRY, NEW_START = results[0]
 
     # Comparison with no ratings at all: always guess the home side's average result.
     h = run_elo(train, **SETTINGS).dropna(subset=["expected"])
     h = h[h.start_year.isin(scored) & (h.stage == "group")]
-    print(f"  no ratings (always guess {h.actual.mean():.3f}): {((h.actual.mean() - h.actual) ** 2).mean():.4f}")
+    avg = h.actual.mean()
+    print(f"Best of {len(results)} settings: K={K} HOME={HOME} CARRY={CARRY} NEW_START={NEW_START}, "
+          f"error {err:.4f} (no ratings: {((avg - h.actual) ** 2).mean():.4f})")
 
     # One check on the test seasons, which were not used for tuning.
     full = run_elo(matches, **SETTINGS).dropna(subset=["expected"])
     test = full[(full.start_year >= 2024) & (full.start_year <= 2025) & (full.stage == "league_phase")]
-    print(f"Test seasons 2024-25 and 2025-26 ({len(test)} league-phase games): "
-          f"Elo {((test.expected - test.actual) ** 2).mean():.4f}, no ratings {((h.actual.mean() - test.actual) ** 2).mean():.4f}")
+    print(f"Test seasons ({len(test)} league-phase games): error {((test.expected - test.actual) ** 2).mean():.4f} "
+          f"(no ratings: {((avg - test.actual) ** 2).mean():.4f})")
 
 
 def main():
@@ -122,14 +121,13 @@ def main():
                     for r in hist.itertuples()])
     conn.commit()
 
-    # Show the current top 10 from the team_elo_current view.
-    top = pd.read_sql("""SELECT t.name AS club, t.country, round(c.elo)::int AS elo, c.as_of AS last_game
+    # Show the settings and the current top 5 from the team_elo_current view.
+    top = pd.read_sql("""SELECT t.name AS club, round(c.elo)::int AS elo
                          FROM team_elo_current c JOIN teams t USING (team_id)
-                         ORDER BY c.elo DESC LIMIT 10""", conn)
-    print(f"Elo ratings saved for {len(matches)} matches")
-    print(f"Settings: K={SETTINGS['K']} HOME={SETTINGS['HOME']} CARRY={SETTINGS['CARRY']} NEW_START={SETTINGS['NEW_START']}")
-    print("Top 10 now:")
-    print(top.to_string(index=False))
+                         ORDER BY c.elo DESC LIMIT 5""", conn)
+    print(f"Elo ratings for {len(matches):,} matches (K={SETTINGS['K']}, HOME={SETTINGS['HOME']}, "
+          f"CARRY={SETTINGS['CARRY']}, NEW_START={SETTINGS['NEW_START']})")
+    print("Top 5 now: " + ", ".join(f"{r.club} {r.elo}" for r in top.itertuples()))
     conn.close()
 
 

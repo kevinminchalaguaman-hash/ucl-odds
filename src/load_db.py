@@ -29,11 +29,8 @@ def none_if_na(v):
 
 
 def main():
-    # Read the files and match spellings to clubs. Stop before touching the database if anything is wrong.
-    matches, failures = load_all(ROOT / "data" / "raw")
-    if failures:
-        raise SystemExit(f"Could not read {len(failures)} rows, for example: {failures[:3]}")
-
+    # Read the files and match spellings to clubs. Stop before touching the database if a merge is wrong.
+    matches = load_all(ROOT / "data" / "raw")
     sp = tr.spellings(matches)
     manual = tr.load_manual(ROOT / "data" / "team_aliases_manual.csv")
     clusters = tr.build_clusters(sp, manual)
@@ -43,7 +40,6 @@ def main():
 
     # Rebuild the empty tables.
     conn = psycopg2.connect(**DSN)
-    conn.autocommit = False
     cur = conn.cursor()
     cur.execute((ROOT / "sql" / "schema.sql").read_text())
 
@@ -72,22 +68,22 @@ def main():
     rows = []
     for r in matches.itertuples():
         rows.append((
-            season_id[r.season], r.stage, none_if_na(r.stage_detail), none_if_na(r.matchday), r.match_date, none_if_na(r.kickoff),
+            season_id[r.season], r.stage, none_if_na(r.matchday), r.match_date, none_if_na(r.kickoff),
             spelling_team[(r.home_cc, r.home_raw)], spelling_team[(r.away_cc, r.away_raw)],
             int(r.home_goals_90), int(r.away_goals_90), none_if_na(r.home_goals_ht), none_if_na(r.away_goals_ht),
             bool(r.ft_inferred), bool(r.extra_time), none_if_na(r.home_goals_aet), none_if_na(r.away_goals_aet),
             bool(r.penalties), none_if_na(r.home_pens), none_if_na(r.away_pens)))
     execute_values(cur, """INSERT INTO matches
-        (season_id, stage, stage_detail, matchday, match_date, kickoff, home_team_id, away_team_id,
+        (season_id, stage, matchday, match_date, kickoff, home_team_id, away_team_id,
          home_goals_90, away_goals_90, home_goals_ht, away_goals_ht, ft_inferred, extra_time,
          home_goals_aet, away_goals_aet, penalties, home_pens, away_pens) VALUES %s""", rows)
     conn.commit()
 
-    # Show how many rows each table got.
-    print(f"Rows loaded ({seasons[0]} to {seasons[-1]})")
-    for t in ["seasons", "teams", "team_aliases", "matches"]:
-        cur.execute(f"SELECT count(*) FROM {t}")
-        print(f"  {t:13s} {cur.fetchone()[0]:5d}")
+    # One line saying what was loaded.
+    cur.execute("SELECT (SELECT count(*) FROM matches), (SELECT count(*) FROM teams), (SELECT count(*) FROM team_aliases)")
+    n_matches, n_teams, n_aliases = cur.fetchone()
+    print(f"Loaded {seasons[0]} to {seasons[-1]}: {len(seasons)} seasons, {n_matches:,} matches, "
+          f"{n_teams} clubs from {n_aliases} name spellings")
     conn.close()
 
 
